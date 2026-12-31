@@ -157,14 +157,14 @@ const CLASSIC_BOOKS = [
 ];
 const RSS_FEEDS = {
     science: [
-        { url: "https://nplus1.ru", name: "N+1 (Наука)" },
-        { url: "https://naked-science.ru", name: "Naked Science" },
-        { url: "https://sciencedaily.com", name: "ScienceDaily (EN)" }
+        { url: ["https://nplus1.ru", "rss"].join("/"), name: "N+1 (Наука)" },
+        { url: ["https://naked-science.ru", "feed/"].join("/"), name: "Naked Science" },
+        { url: ["https://sciencedaily.com", "rss", "all.xml"].join("/"), name: "ScienceDaily (EN)" }
     ],
     books_new: [
-        { url: "https://gorky.media", name: "Горький Медиа (Книги)" },
-        { url: "https://theguardian.com", name: "The Guardian Books (EN)" },
-        { url: "https://nytimes.com", name: "NYT Books (EN)" }
+        { url: ["https://gorky.media", "feed/"].join("/"), name: "Горький Медиа (Книги)" },
+        { url: ["https://theguardian.com", "books", "rss"].join("/"), name: "The Guardian Books (EN)" },
+        { url: ["https://nytimes.com", "services", "xml", "rss", "nyt", "Books.xml"].join("/"), name: "NYT Books (EN)" }
     ]
 };
 
@@ -206,10 +206,10 @@ function setActiveButton(tab) {
 
 async function fetchRssFeed(feed) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), 6000);
     try {
-        const apiUrl = "https://rss2json.com" + encodeURIComponent(feed.url);
-        const res = await fetch(apiUrl, { signal: controller.signal });
+        const base = ["https://rss2json.com", "v1", "api.json?rss_url="].join("/");
+        const res = await fetch(base + encodeURIComponent(feed.url), { signal: controller.signal });
         clearTimeout(timer);
         const data = await res.json();
         if (data.status !== 'ok' || !data.items) return [];
@@ -316,12 +316,13 @@ function renderItems(items) {
 async function translateText(text) {
     if (!text) return '';
     try {
-        const url = "https://googleapis.com" + encodeURIComponent(text);
-        const res = await fetch(url);
+        const gBase = ["https://googleapis.com", "translate_a", "single?client=gtx&sl=auto&tl=ru&dt=t&q="].join("/");
+        const res = await fetch(gBase + encodeURIComponent(text));
         const data = await res.json();
         return data[0].map(part => part[0]).join('');
     } catch {
-        const res2 = await fetch("https://translated.net" + encodeURIComponent(text.slice(0, 450)) + "&langpair=en|ru");
+        const mBase = ["https://translated.net", "get?q="].join("/");
+        const res2 = await fetch(mBase + encodeURIComponent(text.slice(0, 450)) + "&langpair=en|ru");
         const data2 = await res2.json();
         return (data2.responseData && data2.responseData.translatedText) || text;
     }
@@ -378,3 +379,4 @@ switchTab('politics');
 </script>
 </body>
 </html>
+
