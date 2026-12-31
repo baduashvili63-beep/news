@@ -151,16 +151,16 @@ const API_SOURCES = {
             }).filter(x => x.title && x.link)
         }
     ],
-    books_new: [
+       books_new: [
         {
-            url: L(['openlibrary','org'], 'subjects/literature.json?limit=15&published_in=2025-2026'),
-            parse: (data) => (data?.works || []).map(w => {
-                const author = w.authors?.[0]?.name || 'Автор не указан';
+            url: L(['openlibrary','org'], 'search.json?q=first_publish_year:2026+AND+language:eng&sort=new&limit=15'),
+            parse: (data) => (data?.docs || []).map(w => {
+                const author = Array.isArray(w.author_name) ? w.author_name[0] : 'Автор не указан';
                 return {
                     title: `${w.title} — ${author}`,
-                    source: `Новинка литературы • ${w.first_publish_year || '2026'}`,
+                    source: `Новинка • ${w.first_publish_year || '2026'}`,
                     date: new Date().toISOString().split('T')[0],
-                    desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Новое издание в каталоге Open Library.',
+                    desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Новое издание 2026 года в каталоге Open Library.',
                     link: L(['openlibrary','org'], (w.key || '').replace(/^\//, ''))
                 };
             }).filter(x => x.title && x.link)
@@ -172,7 +172,7 @@ const API_SOURCES = {
                 const authors = Array.isArray(info.authors) ? info.authors.join(', ') : '';
                 return {
                     title: authors ? `${info.title} — ${authors}` : info.title,
-                    source: `Книжная новинка • ${info.publishedDate || 'Свежее издание'}`,
+                    source: `Книжная новинка • ${info.publishedDate || '2026'}`,
                     date: (info.publishedDate || '').slice(0, 10) || new Date().toISOString().split('T')[0],
                     desc: (info.description || '').slice(0, 250) + (info.description?.length > 250 ? '...' : ''),
                     link: info.infoLink || info.previewLink || ''
@@ -180,11 +180,11 @@ const API_SOURCES = {
             }).filter(x => x.title && x.link)
         }
     ]
-};
+
 
 let currentTab = 'politics';
 let currentItems = [];
-const ARCHIVE_KEY = 'media_aggregator_archive_v9';
+const ARCHIVE_KEY = 'media_aggregator_archive_v10';
 
 function getArchive() {
     try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}'); } catch { return {}; }
