@@ -93,7 +93,7 @@
             <div class="dropdown-content" id="lit-menu">
                 <button onclick="switchTab('books_new')">🆕 Новинки и обзоры книг (живая лента)</button>
                 <button onclick="switchTab('books_classic')">🏆 Золотая классика (Топ-10)</button>
-                <button onclick="switchTab('journals')">📰 Литературные и научные журналы</button>
+                <button onclick="switchTab('journals')">📰 Литературные журналы</button>
             </div>
         </div>
     </div>
@@ -242,7 +242,7 @@ async function switchTab(tab, force = false) {
     };
     document.getElementById('section-label').innerText = labels[tab] || '';
 
-    if (tab === 'politics') { currentItems = WORLD_NEWSPAPERS; applyDateFilter(); return; }
+   if (tab === 'politics') { currentItems = WORLD_NEWSPAPERS; applyDateFilter(); return; }
     if (tab === 'books_classic') { currentItems = CLASSIC_BOOKS; applyDateFilter(); return; }
     if (tab === 'journals') { currentItems = JOURNALS_LIST; applyDateFilter(); return; }
 
