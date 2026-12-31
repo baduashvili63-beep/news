@@ -127,7 +127,7 @@ const CLASSIC_BOOKS = [
     { title: "9. «Братья Карамазовы» — Фёдор Достоевский", source: "Мировая классика", desc: "Итоговый роман писателя о вере, свободе воли и природе человека.", link: "https://goodreads.com" },
     { title: "10. «Дюна» — Фрэнк Герберт", source: "Научная фантастика", desc: "Сага о планете Арракис, политике галактических домов и экологии.", link: "https://goodreads.com" }
 ];
-const U = (...p) => 'https://' + p.join('/');
+const U = (...p) => 'https://' + p.map(s => String(s).replace(/^https?:\/\//, '')).join('/');
 const RSS_FEEDS = {
     science: [
         { url: U('nplus1.ru', 'rss'), name: 'N+1 (Наука)' },
@@ -143,7 +143,7 @@ const RSS_FEEDS = {
 
 let currentTab = 'politics';
 let currentItems = [];
-const ARCHIVE_KEY = 'media_aggregator_archive_v6';
+const ARCHIVE_KEY = 'media_aggregator_archive_v7';
 
 function getArchive() {
     try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}'); } catch { return {}; }
@@ -238,6 +238,7 @@ async function switchTab(tab, force = false) {
 }
 
 function forceRefresh() { switchTab(currentTab, true); }
+
 
 
 
