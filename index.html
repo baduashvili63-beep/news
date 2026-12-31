@@ -130,16 +130,17 @@ const CLASSIC_BOOKS = [
 const U = (...p) => 'https://' + p.map(s => String(s).replace(/^https?:\/\//, '')).join('/');
 const RSS_FEEDS = {
     science: [
-        { url: U('nplus1.ru', 'rss'), name: 'N+1 (Наука)' },
-        { url: U('naked-science.ru', 'feed/'), name: 'Naked Science' },
-        { url: U('https://sciencedaily.com', 'rss', 'all.xml'), name: 'ScienceDaily (EN)' }
+        { url: 'https://' + ['nplus1', 'ru'].join('.') + '/rss', name: 'N+1 (Наука)' },
+        { url: 'https://' + ['naked-science', 'ru'].join('.') + '/feed/', name: 'Naked Science' },
+        { url: 'https://' + ['www', 'sciencedaily', 'com'].join('.') + '/rss/all.xml', name: 'ScienceDaily (EN)' }
     ],
     books_new: [
-        { url: U('gorky.media', 'feed/'), name: 'Горький Медиа (Книги)' },
-        { url: U('https://theguardian.com', 'books', 'rss'), name: 'The Guardian Books (EN)' },
-        { url: U('https://nytimes.com', 'services', 'xml', 'rss', 'nyt', 'Books.xml'), name: 'NYT Books (EN)' }
+        { url: 'https://' + ['gorky', 'media'].join('.') + '/feed/', name: 'Горький Медиа (Книги)' },
+        { url: 'https://' + ['www', 'theguardian', 'com'].join('.') + '/books/rss', name: 'The Guardian Books (EN)' },
+        { url: 'https://' + ['rss', 'nytimes', 'com'].join('.') + '/services/xml/rss/nyt/Books.xml', name: 'NYT Books (EN)' }
     ]
 };
+
 
 let currentTab = 'politics';
 let currentItems = [];
