@@ -214,19 +214,11 @@ async function switchTab(tab, force = false) {
     };
     document.getElementById('section-label').innerText = labels[tab] || '';
 
-    if (tab === 'politics') { currentItems = WORLD_NEWSPAPERS; applyDateFilter(); return; }
-    if (tab === 'books_classic') { currentItems = CLASSIC_BOOKS; applyDateFilter(); return; }
-    if (tab === 'journals') { currentItems = JOURNALS_LIST; applyDateFilter(); return; }
+    if (tab === 'politics') { currentItems = WORLD_NEWSPAPERS; renderItems(currentItems); return; }
+    if (tab === 'books_classic') { currentItems = CLASSIC_BOOKS; renderItems(currentItems); return; }
+    if (tab === 'journals') { currentItems = JOURNALS_LIST; renderItems(currentItems); return; }
 
-    currentItems = [];
-    const cached = getArchive()[tab] || [];
-    if (cached.length > 0 && !force) {
-        currentItems = cached;
-        applyDateFilter();
-    } else {
-        listEl.innerHTML = '<div class="loader">Загрузка свежих материалов...</div>';
-    }
-
+    listEl.innerHTML = '<div class="loader">Загрузка свежих материалов...</div>';
     const feeds = RSS_FEEDS[tab] || [];
     const results = await Promise.all(feeds.map(fetchRssFeed));
     if (currentTab !== tab) return;
@@ -234,16 +226,13 @@ async function switchTab(tab, force = false) {
     const fresh = results.flat().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     if (fresh.length > 0) {
         currentItems = saveToArchive(tab, fresh);
-        applyDateFilter();
-    } else if (cached.length === 0) {
-        listEl.innerHTML = '<div class="loader">Не удалось получить данные из RSS-лент. Нажмите 🔄 чуть позже.</div>';
+    } else {
+        currentItems = getArchive()[tab] || [];
     }
+    applyDateFilter();
 }
 
 function forceRefresh() { switchTab(currentTab, true); }
-
-
-
 
 function getFilteredItems() {
     const selectedDate = document.getElementById('date-picker').value;
@@ -255,6 +244,7 @@ function getFilteredItems() {
 
 function applyDateFilter() { renderItems(getFilteredItems()); }
 function resetDateFilter() { document.getElementById('date-picker').value = ''; renderItems(currentItems); }
+
 
 function renderItems(items) {
     const listEl = document.getElementById('feed-list');
