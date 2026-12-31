@@ -133,52 +133,46 @@ const API_SOURCES = {
     science: [
         {
             url: L(['api','crossref','org'], 'works?filter=type:journal-article&sort=published&order=desc&rows=18'),
-            parse: (data) => (data?.message?.items || []).map(it => {
-                const title = Array.isArray(it.title) ? it.title[0] : (it.title || '');
-                const journal = Array.isArray(it['container-title']) ? it['container-title'][0] : 'Научный журнал';
-                const parts = it.published?.['date-parts']?.[0] || [];
-                const dateStr = parts.length >= 3
-                    ? `${parts[0]}-${String(parts[1]).padStart(2,'0')}-${String(parts[2]).padStart(2,'0')}`
-                    : new Date().toISOString().split('T')[0];
-                const rawAbstract = (it.abstract || '').replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
-                return {
-                    title,
-                    source: journal || 'Наука • Crossref',
-                    date: dateStr,
-                    desc: rawAbstract ? rawAbstract.slice(0, 260) + '...' : `Научная публикация (DOI: ${it.DOI || ''})`,
-                    link: it.URL || (it.DOI ? L(['doi','org'], it.DOI) : '')
-                };
-            }).filter(x => x.title && x.link)
+            parse: function(data) {
+                var items = (data && data.message && data.message.items) ? data.message.items : [];
+                return items.map(function(it) {
+                    var title = Array.isArray(it.title) ? it.title[0] : (it.title || '');
+                    var journal = Array.isArray(it['container-title']) ? it['container-title'][0] : 'Научный журнал';
+                    var parts = (it.published && it.published['date-parts'] && it.published['date-parts'][0]) ? it.published['date-parts'][0] : [];
+                    var dateStr = parts.length >= 3
+                        ? parts[0] + '-' + String(parts[1]).padStart(2,'0') + '-' + String(parts[2]).padStart(2,'0')
+                        : new Date().toISOString().split('T')[0];
+                    var rawAbstract = (it.abstract || '').replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
+                    return {
+                        title: title,
+                        source: journal || 'Наука • Crossref',
+                        date: dateStr,
+                        desc: rawAbstract ? rawAbstract.slice(0, 260) + '...' : 'Научная публикация (DOI: ' + (it.DOI || '') + ')',
+                        link: it.URL || (it.DOI ? L(['doi','org'], it.DOI) : '')
+                    };
+                }).filter(function(x) { return x.title && x.link; });
+            }
         }
     ],
-       books_new: [
+    books_new: [
         {
             url: L(['openlibrary','org'], 'search.json?q=first_publish_year:2026+AND+language:eng&sort=new&limit=15'),
-            parse: (data) => (data?.docs || []).map(w => {
-                const author = Array.isArray(w.author_name) ? w.author_name[0] : 'Автор не указан';
-                return {
-                    title: `${w.title} — ${author}`,
-                    source: `Новинка • ${w.first_publish_year || '2026'}`,
-                    date: new Date().toISOString().split('T')[0],
-                    desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Новое издание 2026 года в каталоге Open Library.',
-                    link: L(['openlibrary','org'], (w.key || '').replace(/^\//, ''))
-                };
-            }).filter(x => x.title && x.link)
-        },
-        {
-            url: L(['www','googleapis','com'], 'books/v1/volumes?q=subject:fiction&orderBy=newest&maxResults=12'),
-            parse: (data) => (data?.items || []).map(b => {
-                const info = b.volumeInfo || {};
-                const authors = Array.isArray(info.authors) ? info.authors.join(', ') : '';
-                return {
-                    title: authors ? `${info.title} — ${authors}` : info.title,
-                    source: `Книжная новинка • ${info.publishedDate || '2026'}`,
-                    date: (info.publishedDate || '').slice(0, 10) || new Date().toISOString().split('T')[0],
-                    desc: (info.description || '').slice(0, 250) + (info.description?.length > 250 ? '...' : ''),
-                    link: info.infoLink || info.previewLink || ''
-                };
-            }).filter(x => x.title && x.link)
-  ] };
+            parse: function(data) {
+                var docs = (data && data.docs) ? data.docs : [];
+                return docs.map(function(w) {
+                    var author = Array.isArray(w.author_name) ? w.author_name[0] : 'Автор не указан';
+                    return {
+                        title: w.title + ' — ' + author,
+                        source: 'Новинка • ' + (w.first_publish_year || '2026'),
+                        date: new Date().toISOString().split('T')[0],
+                        desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Новое издание 2026 года в каталоге Open Library.',
+                        link: L(['openlibrary','org'], (w.key || '').replace(/^\//, ''))
+                    };
+                }).filter(function(x) { return x.title && x.link; });
+            }
+        }
+    ]
+};
 
 let currentTab = 'politics';
 let currentItems = [];
