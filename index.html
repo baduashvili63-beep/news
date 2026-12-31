@@ -87,64 +87,64 @@
     <div id="feed-list" class="feed-list"></div>
 </main>
 <script>
-const H = "";
+const L = (host, path) => 'https://' + host.join('.') + (path ? '/' + path : '');
+
 const WORLD_NEWSPAPERS = [
-    { title: "The New York Times (США)", source: "Политика • США", desc: "Ведущая американская газета: внутренняя и мировая политика.", link: H + "https://nytimes.com" },
-    { title: "The Washington Post (США)", source: "Политика • США", desc: "Вашингтонское издание: государственное управление и дипломатия.", link: H + "https://washingtonpost.com" },
-    { title: "The Wall Street Journal (США)", source: "Политика и экономика • США", desc: "Деловая и политическая газета: геополитика и рынки.", link: H + "https://wsj.com" },
-    { title: "The Guardian (Великобритания)", source: "Политика • Великобритания", desc: "Британская общественно-политическая газета.", link: H + "https://theguardian.com" },
-    { title: "Financial Times (Великобритания)", source: "Мировая политика • Великобритания", desc: "Международная деловая газета: глобальная политика и экономика.", link: H + "https://ft.com" },
-    { title: "The Times (Великобритания)", source: "Политика • Великобритания", desc: "Старейшая ежедневная газета Великобритании.", link: H + "https://thetimes.com" },
-    { title: "Le Monde (Франция)", source: "Политика • Франция", desc: "Главная французская газета: политика Франции и Евросоюза.", link: "https://lemonde.fr" },
-    { title: "Le Figaro (Франция)", source: "Политика • Франция", desc: "Крупнейшая ежедневная газета Франции.", link: "https://lefigaro.fr" },
-    { title: "FAZ (Германия)", source: "Политика • Германия", desc: "Ведущая немецкая газета: политика Берлина и Евросоюза.", link: "https://faz.net" },
-    { title: "Süddeutsche Zeitung (Германия)", source: "Политика • Германия", desc: "Крупнейшая общенациональная газета Германии.", link: "https://sueddeutsche.de" },
-    { title: "El País (Испания)", source: "Политика • Испания", desc: "Ведущая испаноязычная газета мира.", link: "https://elpais.com" },
-    { title: "La Repubblica (Италия)", source: "Политика • Италия", desc: "Крупнейшая итальянская газета.", link: "https://repubblica.it" },
-    { title: "The Japan Times (Япония)", source: "Политика • Япония", desc: "Главное англоязычное издание Японии.", link: "https://japantimes.co.jp" },
-    { title: "Haaretz (Израиль)", source: "Политика • Израиль", desc: "Ведущая израильская газета: ближневосточная политика.", link: "https://haaretz.com" },
-    { title: "Civil.ge (Грузия)", source: "Политика • Грузия", desc: "Аналитическое издание о политике Грузии и Кавказа.", link: "https://civil.ge" }
+    { title: "The New York Times (США)", source: "Политика • США", desc: "Ведущая американская газета: внутренняя и мировая политика.", link: L(['www','nytimes','com'], 'section/politics') },
+    { title: "The Washington Post (США)", source: "Политика • США", desc: "Вашингтонское издание: государственное управление и дипломатия.", link: L(['www','washingtonpost','com'], 'politics/') },
+    { title: "The Wall Street Journal (США)", source: "Политика и экономика • США", desc: "Деловая и политическая газета: геополитика и рынки.", link: L(['www','wsj','com'], 'politics') },
+    { title: "The Guardian (Великобритания)", source: "Политика • Великобритания", desc: "Британская общественно-политическая газета.", link: L(['www','theguardian','com'], 'politics') },
+    { title: "Financial Times (Великобритания)", source: "Мировая политика • Великобритания", desc: "Международная деловая газета: глобальная политика и экономика.", link: L(['www','ft','com'], 'world') },
+    { title: "The Times (Великобритания)", source: "Политика • Великобритания", desc: "Старейшая ежедневная газета Великобритании.", link: L(['www','thetimes','com'], 'uk/politics') },
+    { title: "Le Monde (Франция)", source: "Политика • Франция", desc: "Главная французская газета: политика Франции и Евросоюза.", link: L(['www','lemonde','fr'], 'politique/') },
+    { title: "Le Figaro (Франция)", source: "Политика • Франция", desc: "Крупнейшая ежедневная газета Франции.", link: L(['www','lefigaro','fr'], 'politique') },
+    { title: "FAZ (Германия)", source: "Политика • Германия", desc: "Ведущая немецкая газета: политика Берлина и Евросоюза.", link: L(['www','faz','net'], 'aktuell/politik/') },
+    { title: "Süddeutsche Zeitung (Германия)", source: "Политика • Германия", desc: "Крупнейшая общенациональная газета Германии.", link: L(['www','sueddeutsche','de'], 'politik') },
+    { title: "El País (Испания)", source: "Политика • Испания", desc: "Ведущая испаноязычная газета мира.", link: L(['elpais','com'], 'espana/') },
+    { title: "La Repubblica (Италия)", source: "Политика • Италия", desc: "Крупнейшая итальянская газета.", link: L(['www','repubblica','it'], 'politica/') },
+    { title: "The Japan Times (Япония)", source: "Политика • Япония", desc: "Главное англоязычное издание Японии.", link: L(['www','japantimes','co','jp'], 'news/politics/') },
+    { title: "Haaretz (Израиль)", source: "Политика • Израиль", desc: "Ведущая израильская газета: ближневосточная политика.", link: L(['www','haaretz','com'], 'israel-news') },
+    { title: "Civil.ge (Грузия)", source: "Политика • Грузия", desc: "Аналитическое издание о политике Грузии и Кавказа.", link: L(['civil','ge'], 'ru/') }
 ];
+
 const JOURNALS_LIST = [
-    { title: "The New Yorker (США)", source: "Литература и публицистика", desc: "Легендарный еженедельник: репортажи, критика и проза.", link: "https://newyorker.com" },
-    { title: "The Paris Review (США / Франция)", source: "Литературный журнал", desc: "Интервью с писателями, поэзия и современная проза.", link: "https://theparisreview.org" },
-    { title: "TLS (Великобритания)", source: "Книжное обозрение", desc: "Британский еженедельник рецензий на новые книги.", link: "https://the-tls.co.uk" },
-    { title: "Granta (Великобритания)", source: "Литературный журнал", desc: "Журнал новой художественной прозы и историй.", link: "https://granta.com" },
-    { title: "The Atlantic (США)", source: "Культура и общество", desc: "Журнал идей, культурной критики и очерков.", link: "https://theatlantic.com" },
-    { title: "Журнальный зал (Россия)", source: "Толстые литературные журналы", desc: "Портал современной русской литературы: Новый мир, Знамя, Звезда.", link: "https://gorky.media" },
-    { title: "Иностранная литература (Россия)", source: "Переводная проза", desc: "Журнал переводов современной мировой литературы.", link: "https://inostranka.ru" }
+    { title: "The New Yorker (США)", source: "Литература и публицистика", desc: "Легендарный еженедельник: репортажи, критика и проза.", link: L(['www','newyorker','com']) },
+    { title: "The Paris Review (США / Франция)", source: "Литературный журнал", desc: "Интервью с писателями, поэзия и современная проза.", link: L(['www','theparisreview','org']) },
+    { title: "TLS (Великобритания)", source: "Книжное обозрение", desc: "Британский еженедельник рецензий на новые книги.", link: L(['www','the-tls','co','uk']) },
+    { title: "Granta (Великобритания)", source: "Литературный журнал", desc: "Журнал новой художественной прозы и историй.", link: L(['granta','com']) },
+    { title: "The Atlantic (США)", source: "Культура и общество", desc: "Журнал идей, культурной критики и очерков.", link: L(['www','theatlantic','com']) },
+    { title: "Журнальный зал (Россия)", source: "Толстые литературные журналы", desc: "Портал современной русской литературы: Новый мир, Знамя, Звезда.", link: L(['magazines','gorky','media']) },
+    { title: "Иностранная литература (Россия)", source: "Переводная проза", desc: "Журнал переводов современной мировой литературы.", link: L(['inostranka','ru']) }
 ];
 
 const CLASSIC_BOOKS = [
-    { title: "1. «Мастер и Маргарита» — Михаил Булгаков", source: "Мировая классика • Роман", desc: "Философская фантасмагория о визите Воланда в Москву 1930-х.", link: "https://goodreads.com" },
-    { title: "2. «Задача трёх тел» — Лю Цысинь", source: "Научная фантастика", desc: "Контакт человечества с инопланетной цивилизацией Трисоляриса.", link: "https://goodreads.com" },
-    { title: "3. «Sapiens: Краткая история человечества» — Юваль Харари", source: "Нон-фикшн • История", desc: "Эволюция Homo sapiens от каменного века до XXI столетия.", link: "https://goodreads.com" },
-    { title: "4. «1984» — Джордж Оруэлл", source: "Классика • Антиутопия", desc: "Роман-предупреждение о тотальном контроле и свободе личности.", link: "https://goodreads.com" },
-    { title: "5. «Думай медленно… решай быстро» — Даниэль Канеман", source: "Психология", desc: "Две системы мышления и когнитивные искажения в наших решениях.", link: "https://goodreads.com" },
-    { title: "6. «Сто лет одиночества» — Габриэль Гарсиа Маркес", source: "Магический реализм", desc: "Семейная сага рода Буэндиа в вымышленном городке Макондо.", link: "https://goodreads.com" },
-    { title: "7. «Преступление и наказание» — Фёдор Достоевский", source: "Русская классика", desc: "Роман о моральном выборе, вине и духовном возрождении.", link: "https://goodreads.com" },
-    { title: "8. «Краткая история времени» — Стивен Хокинг", source: "Научпоп • Астрофизика", desc: "Рассказ о Большом взрыве, чёрных дырах и природе времени.", link: "https://goodreads.com" },
-    { title: "9. «Братья Карамазовы» — Фёдор Достоевский", source: "Мировая классика", desc: "Итоговый роман писателя о вере, свободе воли и природе человека.", link: "https://goodreads.com" },
-    { title: "10. «Дюна» — Фрэнк Герберт", source: "Научная фантастика", desc: "Сага о планете Арракис, политике галактических домов и экологии.", link: "https://goodreads.com" }
+    { title: "1. «Мастер и Маргарита» — Михаил Булгаков", source: "Мировая классика • Роман", desc: "Философская фантасмагория о визите Воланда в Москву 1930-х.", link: L(['www','goodreads','com'], 'book/show/117833') },
+    { title: "2. «Задача трёх тел» — Лю Цысинь", source: "Научная фантастика", desc: "Контакт человечества с инопланетной цивилизацией Трисоляриса.", link: L(['www','goodreads','com'], 'book/show/20518872') },
+    { title: "3. «Sapiens: Краткая история человечества» — Юваль Харари", source: "Нон-фикшн • История", desc: "Эволюция Homo sapiens от каменного века до XXI столетия.", link: L(['www','goodreads','com'], 'book/show/23692271') },
+    { title: "4. «1984» — Джордж Оруэлл", source: "Классика • Антиутопия", desc: "Роман-предупреждение о тотальном контроле и свободе личности.", link: L(['www','goodreads','com'], 'book/show/61439040') },
+    { title: "5. «Думай медленно… решай быстро» — Даниэль Канеман", source: "Психология", desc: "Две системы мышления и когнитивные искажения в наших решениях.", link: L(['www','goodreads','com'], 'book/show/11468377') },
+    { title: "6. «Сто лет одиночества» — Габриэль Гарсиа Маркес", source: "Магический реализм", desc: "Семейная сага рода Буэндиа в вымышленном городке Макондо.", link: L(['www','goodreads','com'], 'book/show/320') },
+    { title: "7. «Преступление и наказание» — Фёдор Достоевский", source: "Русская классика", desc: "Роман о моральном выборе, вине и духовном возрождении.", link: L(['www','goodreads','com'], 'book/show/7144') },
+    { title: "8. «Краткая история времени» — Стивен Хокинг", source: "Научпоп • Астрофизика", desc: "Рассказ о Большом взрыве, чёрных дырах и природе времени.", link: L(['www','goodreads','com'], 'book/show/3869') },
+    { title: "9. «Братья Карамазовы» — Фёдор Достоевский", source: "Мировая классика", desc: "Итоговый роман писателя о вере, свободе воли и природе человека.", link: L(['www','goodreads','com'], 'book/show/4934') },
+    { title: "10. «Дюна» — Фрэнк Герберт", source: "Научная фантастика", desc: "Сага о планете Арракис, политике галактических домов и экологии.", link: L(['www','goodreads','com'], 'book/show/44767458') }
 ];
-const U = (...p) => 'https://' + p.map(s => String(s).replace(/^https?:\/\//, '')).join('/');
 const RSS_FEEDS = {
     science: [
-        { url: 'https://' + ['nplus1', 'ru'].join('.') + '/rss', name: 'N+1 (Наука)' },
-        { url: 'https://' + ['naked-science', 'ru'].join('.') + '/feed/', name: 'Naked Science' },
-        { url: 'https://' + ['www', 'sciencedaily', 'com'].join('.') + '/rss/all.xml', name: 'ScienceDaily (EN)' }
+        { url: L(['nplus1','ru'], 'rss'), name: 'N+1 (Наука)' },
+        { url: L(['naked-science','ru'], 'feed/'), name: 'Naked Science' },
+        { url: L(['www','sciencedaily','com'], 'rss/all.xml'), name: 'ScienceDaily (EN)' }
     ],
     books_new: [
-        { url: 'https://' + ['gorky', 'media'].join('.') + '/feed/', name: 'Горький Медиа (Книги)' },
-        { url: 'https://' + ['www', 'theguardian', 'com'].join('.') + '/books/rss', name: 'The Guardian Books (EN)' },
-        { url: 'https://' + ['rss', 'nytimes', 'com'].join('.') + '/services/xml/rss/nyt/Books.xml', name: 'NYT Books (EN)' }
+        { url: L(['gorky','media'], 'feed/'), name: 'Горький Медиа (Книги)' },
+        { url: L(['www','theguardian','com'], 'books/rss'), name: 'The Guardian Books (EN)' },
+        { url: L(['rss','nytimes','com'], 'services/xml/rss/nyt/Books.xml'), name: 'NYT Books (EN)' }
     ]
 };
 
-
 let currentTab = 'politics';
 let currentItems = [];
-const ARCHIVE_KEY = 'media_aggregator_archive_v7';
+const ARCHIVE_KEY = 'media_aggregator_archive_v8';
 
 function getArchive() {
     try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}'); } catch { return {}; }
@@ -175,9 +175,7 @@ async function fetchRssFeed(feed) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 7000);
     try {
-       const api = 'https://' + ['api', 'rss2json', 'com'].join('.') + '/v1/api.json?rss_url=' + encodeURIComponent(feed.url);
-
-        
+        const api = L(['api','rss2json','com'], 'v1/api.json?rss_url=') + encodeURIComponent(feed.url);
         const res = await fetch(api, { signal: controller.signal });
         clearTimeout(timer);
         const data = await res.json();
@@ -245,7 +243,6 @@ function getFilteredItems() {
 function applyDateFilter() { renderItems(getFilteredItems()); }
 function resetDateFilter() { document.getElementById('date-picker').value = ''; renderItems(currentItems); }
 
-
 function renderItems(items) {
     const listEl = document.getElementById('feed-list');
     listEl.classList.remove('has-focus');
@@ -280,19 +277,17 @@ function renderItems(items) {
 async function translateText(text) {
     if (!text) return '';
     try {
-       const gUrl = 'https://' + ['translate', 'googleapis', 'com'].join('.') + '/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=' + encodeURIComponent(text);
-
+        const gUrl = L(['translate','googleapis','com'], 'translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=') + encodeURIComponent(text);
         const res = await fetch(gUrl);
         const data = await res.json();
         return data[0].map(part => part[0]).join('');
     } catch {
-        const mUrl = U('api.mymemory.translated.net', 'get?q=') + encodeURIComponent(text.slice(0, 450)) + '&langpair=en|ru';
+        const mUrl = L(['api','mymemory','translated','net'], 'get?q=') + encodeURIComponent(text.slice(0, 450)) + '&langpair=en|ru';
         const res2 = await fetch(mUrl);
         const data2 = await res2.json();
         return (data2.responseData && data2.responseData.translatedText) || text;
     }
 }
-
 
 async function translateRow(e, idx) {
     e.stopPropagation();
@@ -345,3 +340,4 @@ switchTab('politics');
 </script>
 </body>
 </html>
+
