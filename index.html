@@ -172,30 +172,49 @@ function setActiveButton(tab) {
 }
 
 async function fetchRssFeed(feed) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
-    try {
-        const api = L(['api','rss2json','com'], 'v1/api.json?rss_url=') + encodeURIComponent(feed.url);
-        const res = await fetch(api, { signal: controller.signal });
-        clearTimeout(timer);
-        const data = await res.json();
-        if (data.status !== 'ok' || !data.items) return [];
-        return data.items.map(it => {
-            const cleanDesc = (it.description || '').replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
-            const dateStr = (it.pubDate || '').split(' ')[0] || new Date().toISOString().split('T')[0];
-            return {
-                title: it.title,
-                source: feed.name,
-                date: dateStr,
-                desc: cleanDesc.slice(0, 260) + (cleanDesc.length > 260 ? '...' : ''),
-                link: it.link
-            };
-        });
-    } catch {
-        clearTimeout(timer);
-        return [];
+    const proxies = [
+        L(['api','allorigins','win'], 'raw?url=') + encodeURIComponent(feed.url),
+        L(['api','codetabs','com'], 'v1/proxy?quest=') + encodeURIComponent(feed.url)
+    ];
+    for (const proxyUrl of proxies) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        try {
+            const res = await fetch(proxyUrl, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const xmlText = await res.text();
+            const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+            const nodes = Array.from(doc.querySelectorAll('item, entry'));
+            if (!nodes.length) continue;
+
+            return nodes.slice(0, 15).map(node => {
+                const title = (node.querySelector('title')?.textContent || '').trim();
+                const linkEl = node.querySelector('link');
+                const link = (linkEl?.getAttribute('href') || linkEl?.textContent || '').trim();
+                const rawDesc = node.querySelector('description, summary, content')?.textContent || '';
+                const cleanDesc = rawDesc.replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
+                const pub = node.querySelector('pubDate, published, updated')?.textContent || '';
+                let dateStr = new Date().toISOString().split('T')[0];
+                if (pub) {
+                    const parsed = new Date(pub);
+                    if (!isNaN(parsed)) dateStr = parsed.toISOString().split('T')[0];
+                }
+                return {
+                    title,
+                    source: feed.name,
+                    date: dateStr,
+                    desc: cleanDesc.slice(0, 260) + (cleanDesc.length > 260 ? '...' : ''),
+                    link
+                };
+            }).filter(it => it.title && it.link);
+        } catch {
+            clearTimeout(timer);
+        }
     }
+    return [];
 }
+
 
 async function switchTab(tab, force = false) {
     currentTab = tab;
