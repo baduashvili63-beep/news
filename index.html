@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личный Медиа-Агрегатор</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --row: #162033;
+    --row-hover: #26354f;
+    --border: #334155;
+    --accent: #3b82f6;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .nav-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btn {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 6px; font-size: 14px; cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { background: var(--row-hover); }
+  .btn.active { background: var(--accent); border-color: var(--accent); font-weight: 600; color: #fff; }
+
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 4px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    min-width: 190px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 60;
+  }
+  .dropdown-menu.open { display: block; }
+  .dropdown-menu button {
+    width: 100%; text-align: left; background: none; border: none; color: var(--text);
+    padding: 9px 12px; font-size: 14px; cursor: pointer;
+  }
+  .dropdown-menu button:hover { background: var(--row-hover); }
+
+  .nav-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  input[type="date"] {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 6px; font-size: 13px; color-scheme: dark;
+  }
+
+  main { flex: 1; padding: 8px 14px 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+  .section-bar {
+    font-size: 13px; color: var(--muted); padding: 4px 2px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .feed-list { display: flex; flex-direction: column; gap: 3px; }
+  .item-row {
+    background: var(--row); border: 1px solid rgba(51,65,85,0.6); border-radius: 5px;
+    padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    line-height: 1.15; transition: opacity 0.2s, filter 0.2s;
+  }
+  .item-row:hover { background: var(--row-hover); }
+
+  .feed-list.focus-mode .item-row:not(.focused) {
+    opacity: 0.22;
+    filter: grayscale(85%);
+  }
+  .item-row.focused {
+    border: 1.5px solid #60a5fa;
+    background: #1e3a5f;
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+  }
+
+  .item-main { flex: 1; min-width: 0; }
+  .item-title-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .item-link {
+    color: var(--text); text-decoration: none; font-size: 16px; font-weight: 500;
+  }
+  .item-link:hover { color: #93c5fd; text-decoration: underline; }
+  .item-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .item-desc {
+    font-size: 13.5px; color: #cbd5e1; margin-top: 2px; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .item-row:hover .item-desc, .item-row.focused .item-desc {
+    white-space: normal;
+  }
+
+  .translation-box {
+    margin-top: 5px; padding: 6px 8px; border-radius: 4px;
+    background: rgba(15, 23, 42, 0.85); border-left: 3px solid #38bdf8;
+    font-size: 14.5px; color: #e0f2fe; line-height: 1.25;
+  }
+
+  .item-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .act-btn {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 4px; font-size: 12.5px; text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .act-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .loader { padding: 24px; text-align: center; color: var(--muted); font-size: 15px; }
+
+  @media (max-width: 680px) {
+    .item-row { flex-direction: column; align-items: flex-start; }
+    .item-actions { width: 100%; justify-content: flex-end; }
+    .item-desc { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-left">
+    <button class="btn active" id="btn-politics" onclick="selectCategory('politics')">🌍 Политика (Мировые газеты)</button>
+    <button class="btn" id="btn-science" onclick="selectCategory('science')">🔬 Открытия науки</button>
+    <div class="dropdown">
+      <button class="btn" id="btn-lit" onclick="toggleLitMenu(event)">📚 Литература ▾</button>
+      <div class="dropdown-menu" id="lit-menu">
+        <button onclick="selectCategory('books')">📖 Книги (Топ-10)</button>
+        <button onclick="selectCategory('journals')">📰 Журналы</button>
+      </div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <button class="btn" onclick="refreshCurrent()" title="Обновить ленту">🔄</button>
+    <input type="date" id="date-filter" onchange="applyDateFilter()">
+    <button class="btn" onclick="resetDateFilter()">Все даты</button>
+  </div>
+</header>
+
+<main>
+  <div class="section-bar">
+    <span id="section-label">Политика: ведущие мировые газеты</span>
+    <span id="items-count"></span>
+  </div>
+  <div class="feed-list" id="feed-list"></div>
+</main>
+
+<script>
+const WORLD_NEWSPAPERS = [
+  {title: "The New York Times (США)", source: "Политика • США", url: "https://www.nytimes.com/section/politics", desc: "Ведущая американская ежедневная газета: внутренняя политика США, Белый дом, Конгресс и международные отношения."},
+  {title: "The Washington Post (США)", source: "Политика • США", url: "https://www.washingtonpost.com/politics/", desc: "Вашингтонское издание с фокусом на государственное управление, внешнюю политику и расследования."},
+  {title: "The Wall Street Journal (США)", source: "Политика и экономика • США", url: "https://www.wsj.com/politics", desc: "Деловая и политическая газета: геополитика, рынки и решения правительства США."},
+  {title: "The Guardian (Великобритания)", source: "Политика • Великобритания", url: "https://www.theguardian.com/politics", desc: "Британская общественно-политическая газета: парламент, правительство и европейская повестка."},
+  {title: "Financial Times (Великобритания)", source: "Мировая политика • Великобритания", url: "https://www.ft.com/world", desc: "Международная деловая газета: глобальная политика, санкции, дипломатия и экономика."},
+  {title: "The Times (Великобритания)", source: "Политика • Великобритания", url: "https://www.thetimes.com/uk/politics", desc: "Одна из старейших британских газет о событиях в Великобритании и мире."},
+  {title: "Le Monde (Франция)", source: "Политика • Франция", url: "https://www.lemonde.fr/politique/", desc: "Главное французское издание: политика Франции, Евросоюза и международная аналитика."},
+  {title: "Le Figaro (Франция)", source: "Политика • Франция", url: "https://www.lefigaro.fr/politique", desc: "Французская ежедневная газета о внутренней политике, парламенте и внешней дипломатии."},
+  {title: "Frankfurter Allgemeine Zeitung — FAZ (Германия)", source: "Политика • Германия", url: "https://www.faz.net/aktuell/politik/", desc: "Ведущая немецкая газета: политика ФРГ, Еврокомиссия и международная безопасность."},
+  {title: "Süddeutsche Zeitung (Германия)", source: "Политика • Германия", url: "https://www.sueddeutsche.de/politik", desc: "Крупнейшая ежедневная газета Германии о ключевых политических событиях Европы и мира."},
+  {title: "El País (Испания)", source: "Политика • Испания", url: "https://elpais.com/internacional/", desc: "Испанская и испаноязычная мировая газета: Европа, Латинская Америка и международная политика."},
+  {title: "La Repubblica (Италия)", source: "Политика • Италия", url: "https://www.repubblica.it/politica/", desc: "Итальянская ежедневная газета о правительстве Италии, ЕС и мировых новостях."},
+  {title: "Corriere della Sera (Италия)", source: "Политика • Италия", url: "https://www.corriere.it/politica/", desc: "Миланская общественно-политическая газета с аналитикой европейской и мировой политики."},
+  {title: "The Japan Times (Япония)", source: "Политика • Япония и Азия", url: "https://www.japantimes.co.jp/news/politics/", desc: "Крупнейшая англоязычная газета Японии: политика Токио, Азиатско-Тихоокеанский регион."},
+  {title: "Haaretz (Израиль)", source: "Политика • Ближний Восток", url: "https://www.haaretz.com/israel-news", desc: "Израильская газета: политика Израиля, Ближний Восток и международная дипломатия."},
+  {title: "Civil.ge (Грузия)", source: "Политика • Грузия", url: "https://civil.ge/ru/", desc: "Независимое грузинское издание о политике Грузии, парламенте и событиях на Южном Кавказе."}
+];
+
+const LITERARY_JOURNALS = [
+  {title: "The New Yorker (США)", source: "Литературный и общественный журнал", url: "https://www.newyorker.com/", desc: "Знаменитый американский еженедельник: проза, поэзия, очерки, критика и журналистские расследования."},
+  {title: "The Paris Review (США / Франция)", source: "Литературный журнал", url: "https://www.theparisreview.org/", desc: "Легендарный литературный журнал с знаменитой серией интервью с писателями, рассказами и стихами."},
+  {title: "The Times Literary Supplement — TLS (Великобритания)", source: "Литературное обозрение", url: "https://www.the-tls.co.uk/", desc: "Ведущее британское еженедельное издание с рецензиями на главные книжные новинки мира."},
+  {title: "Granta (Великобритания)", source: "Литературный альманах", url: "https://granta.com/", desc: "Журнал новой прозы, документальной литературы и репортажей со всего мира."},
+  {title: "The Atlantic (США)", source: "Литература, культура и идеи", url: "https://www.theatlantic.com/", desc: "Американский журнал об интеллектуальной культуре, книгах, науке и обществе."},
+  {title: "Scientific American (США)", source: "Научно-популярный журнал", url: "https://www.scientificamerican.com/", desc: "Старейший научно-популярный журнал США о фундаментальных открытиях и будущем технологий."},
+  {title: "MIT Technology Review (США)", source: "Технологический журнал MIT", url: "https://www.technologyreview.com/", desc: "Журнал Массачусетского технологического института об искусственном интеллекте, биотехнологиях и инженерии."},
+  {title: "National Geographic (США)", source: "Наука, природа и экспедиции", url: "https://www.nationalgeographic.com/", desc: "Всемирно известный журнал об археологии, природе, космосе и научных экспедициях."},
+  {title: "Журнальный зал (Россия)", source: "Портал толстых литературных журналов", url: "https://magazines.gorky.media/", desc: "Единая библиотека свежих номеров ведущих русских литературных журналов."},
+  {title: "Иностранная литература (Россия)", source: "Литературный журнал", url: "https://inostranka.ru/", desc: "Ежемесячный журнал переводов современной мировой прозы, поэзии и эссеистики на русский язык."},
+  {title: "Новый мир (Россия)", source: "Литературно-художественный журнал", url: "http://www.nm1925.ru/", desc: "Один из старейших российских ежемесячных журналов современной прозы, поэзии и критики."},
+  {title: "Наука и жизнь (Россия)", source: "Научно-популярный журнал", url: "https://www.nkj.ru/", desc: "Ежемесячный журнал о научных открытиях, технике, истории науки и изобретениях."}
+];
+
+const TOP_BOOKS = [
+  {title: "1. «Задача трёх тел» — Лю Цысинь", source: "Научная фантастика", url: "https://www.goodreads.com/book/show/20518872-the-three-body-problem", desc: "Первый роман трилогии «Воспоминания о прошлом Земли» о секретном проекте времён Культурной революции и контакте с цивилизацией Трисоляриса."},
+  {title: "2. «Sapiens: Краткая история человечества» — Юваль Ной Харари", source: "Нон-фикшн / История", url: "https://www.goodreads.com/book/show/23692271-sapiens", desc: "Исследование того, как Homo sapiens прошёл путь от ничем не примечательного вида до хозяина планеты."},
+  {title: "3. «Мастер и Маргарита» — Михаил Булгаков", source: "Классика / Мистика", url: "https://www.goodreads.com/book/show/117833.The_Master_and_Margarita", desc: "Роман о визите Воланда в Москву 1930-х годов, рукописи о Понтии Пилате и бессмертной любви."},
+  {title: "4. «Дюна» — Фрэнк Герберт", source: "Научная фантастика", url: "https://www.goodreads.com/book/show/44767458-dune", desc: "Эпическая сага о пустынной планете Арракис, борьбе великих домов за меланж и судьбе Пола Атрейдеса."},
+  {title: "5. «1984» — Джордж Оруэлл", source: "Антиутопия", url: "https://www.goodreads.com/book/show/61439040-1984", desc: "Классическая антиутопия о тотальном контроле, двоемыслии и попытке сохранить свободу личности."},
+  {title: "6. «Сто лет одиночества» — Габриэль Гарсиа Маркес", source: "Магический реализм", url: "https://www.goodreads.com/book/show/320.One_Hundred_Years_of_Solitude", desc: "История семи поколений семьи Буэндиа в вымышленном городе Макондо."},
+  {title: "7. «Цветы для Элджернона» — Дэниел Киз", source: "Психологическая фантастика", url: "https://www.goodreads.com/book/show/36576608-flowers-for-algernon", desc: "Дневник Чарли Гордона, участвующего в научном эксперименте по искусственному повышению интеллекта."},
+  {title: "8. «Краткая история времени» — Стивен Хокинг", source: "Научпоп / Космология", url: "https://www.goodreads.com/book/show/3869.A_Brief_History_of_Time", desc: "Доступный рассказ о Большом взрыве, чёрных дырах, природе пространства-времени и квантовой механике."},
+  {title: "9. «Шантарам» — Грегори Дэвид Робертс", source: "Приключения / Роман", url: "https://www.goodreads.com/book/show/33600.Shantaram", desc: "История беглого австралийца, нашедшего новую жизнь в трущобах и преступном мире Бомбея."},
+  {title: "10. «Думай медленно... решай быстро» — Даниэль Канеман", source: "Психология / Экономика", url: "https://www.goodreads.com/book/show/11468377-thinking-fast-and-slow", desc: "Книга нобелевского лауреата о двух системах мышления человека и когнитивных искажениях."}
+];
+
+const SCIENCE_FEEDS = [
+  {name: "N+1", url: "https://nplus1.ru/rss"},
+  {name: "Naked Science", url: "https://naked-science.ru/feed/"},
+  {name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/all.xml"}
+];
+
+const ARCHIVE_KEY = "personal_aggregator_science_archive_v1";
+const TRANSLATE_CACHE = {};
+let currentCategory = 'politics';
+let loadedItems = [];
+
+function cleanHtml(str) {
+  if (!str) return "";
+  const doc = new DOMParser().parseFromString(str, "text/html");
+  return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+function loadArchive() {
+  try {
+    return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveArchive(newItems) {
+  const archive = loadArchive();
+  const seen = new Set(archive.map(it => it.url));
+  let added = 0;
+  for (let i = newItems.length - 1; i >= 0; i--) {
+    const it = newItems[i];
+    if (it.url && !seen.has(it.url)) {
+      archive.unshift(it);
+      seen.add(it.url);
+      added++;
+    }
+  }
+  const trimmed = archive.slice(0, 400);
+  if (added > 0) {
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(trimmed)); } catch (e) {}
+  }
+  return trimmed;
+}
+
+async function fetchFeed(feed) {
+  const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(apiUrl, {signal: controller.signal});
+    clearTimeout(timer);
+    const data = await res.json();
+    if (data.status !== "ok" || !Array.isArray(data.items)) return [];
+    const today = new Date().toISOString().split("T")[0];
+    return data.items.slice(0, 15).map(item => {
+      let desc = cleanHtml(item.description || item.content || "");
+      if (desc.length > 260) desc = desc.slice(0, 257) + "...";
+      const pubDate = item.pubDate ? item.pubDate.split(" ")[0] : today;
+      return {
+        title: cleanHtml(item.title || ""),
+        source: feed.name,
+        url: item.link || "",
+        desc: desc,
+        date: pubDate
+      };
+    }).filter(x => x.title && x.url);
+  } catch (e) {
+    clearTimeout(timer);
+    return [];
+  }
+}
+
+async function getScienceItems(force = false) {
+  const cached = loadArchive();
+  if (!force && cached.length > 0 && sessionStorage.getItem("sci_loaded") === "1") {
+    return cached;
+  }
+  const results = await Promise.all(SCIENCE_FEEDS.map(fetchFeed));
+  const fresh = results.flat();
+  sessionStorage.setItem("sci_loaded", "1");
+  return fresh.length > 0 ? saveArchive(fresh) : cached;
+}
+
+function toggleLitMenu(e) {
+  e.stopPropagation();
+  document.getElementById('lit-menu').classList.toggle('open');
+}
+
+document.addEventListener('click', (e) => {
+  document.getElementById('lit-menu').classList.remove('open');
+  if (!e.target.closest('.item-row')) {
+    clearFocus();
+  }
+});
+
+function clearFocus() {
+  const list = document.getElementById('feed-list');
+  list.classList.remove('focus-mode');
+  document.querySelectorAll('.item-row.focused').forEach(el => el.classList.remove('focused'));
+}
+
+async function selectCategory(cat, force = false) {
+  currentCategory = cat;
+  document.querySelectorAll('header .btn').forEach(b => b.classList.remove('active'));
+  if (cat === 'politics') document.getElementById('btn-politics').classList.add('active');
+  if (cat === 'science') document.getElementById('btn-science').classList.add('active');
+  if (cat === 'books' || cat === 'journals') document.getElementById('btn-lit').classList.add('active');
+
+  const labels = {
+    politics: 'Политика: ведущие мировые газеты',
+    science: 'Открытия науки и техника (живая лента + архив)',
+    books: 'Литература: 10 лучших книг',
+    journals: 'Литература: ведущие мировые и российские журналы'
+  };
+  document.getElementById('section-label').innerText = labels[cat] || '';
+
+  const listEl = document.getElementById('feed-list');
+  listEl.classList.remove('focus-mode');
+
+  if (cat === 'politics') {
+    loadedItems = WORLD_NEWSPAPERS;
+    applyDateFilter();
+    return;
+  }
+  if (cat === 'journals') {
+    loadedItems = LITERARY_JOURNALS;
+    applyDateFilter();
+    return;
+  }
+  if (cat === 'books') {
+    loadedItems = TOP_BOOKS;
+    applyDateFilter();
+    return;
+  }
+
+  listEl.innerHTML = '<div class="loader">Загрузка свежих научных открытий...</div>';
+  loadedItems = await getScienceItems(force);
+  applyDateFilter();
+}
+
+function refreshCurrent() {
+  selectCategory(currentCategory, true);
+}
+
+function applyDateFilter() {
+  const dateVal = document.getElementById('date-filter').value;
+  if (!dateVal || currentCategory !== 'science') {
+    renderRows(loadedItems);
+    return;
+  }
+  const filtered = loadedItems.filter(it => it.date === dateVal);
+  renderRows(filtered);
+}
+
+function resetDateFilter() {
+  document.getElementById('date-filter').value = '';
+  renderRows(loadedItems);
+}
+
+function renderRows(items) {
+  const listEl = document.getElementById('feed-list');
+  listEl.classList.remove('focus-mode');
+  document.getElementById('items-count').innerText = `Материалов: ${items.length}`;
+
+  if (!items.length) {
+    listEl.innerHTML = '<div class="loader">За выбранную дату материалов в архиве пока нет. Нажмите «Все даты» или «🔄».</div>';
+    return;
+  }
+
+  listEl.innerHTML = '';
+  items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.id = `row-${idx}`;
+    const dateBadge = item.date ? ` • ${item.date}` : '';
+    row.innerHTML = `
+      <div class="item-main">
+        <div class="item-title-line">
+          <a href="${item.url}" target="_blank" rel="noopener" class="item-link">${item.title}</a>
+          <span class="item-meta">${item.source}${dateBadge}</span>
+        </div>
+        ${item.desc ? `<div class="item-desc">${item.desc}</div>` : ''}
+        <div class="translation-box" id="tr-${idx}" style="display:none;"></div>
+      </div>
+      <div class="item-actions">
+        <a href="${item.url}" target="_blank" rel="noopener" class="act-btn">🔗 Открыть сайт</a>
+        <button class="act-btn" id="tr-btn-${idx}" onclick="toggleTranslate(${idx})">🌐 Перевод</button>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+}
+
+async function translateText(text) {
+  if (TRANSLATE_CACHE[text]) return TRANSLATE_CACHE[text];
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=${encodeURIComponent(text.slice(0, 800))}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const out = data[0].map(p => p[0]).join('');
+    if (out) {
+      TRANSLATE_CACHE[text] = out;
+      return out;
+    }
+  } catch (e) {}
+
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=en|ru`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const out = data?.responseData?.translatedText;
+    if (out) {
+      TRANSLATE_CACHE[text] = out;
+      return out;
+    }
+  } catch (e) {}
+
+  return "Не удалось выполнить перевод. Попробуйте открыть сайт и перевести страницу средствами браузера.";
+}
+
+async function toggleTranslate(idx) {
+  const row = document.getElementById(`row-${idx}`);
+  const trBox = document.getElementById(`tr-${idx}`);
+  const trBtn = document.getElementById(`tr-btn-${idx}`);
+  const listEl = document.getElementById('feed-list');
+
+  if (trBox.style.display === 'block') {
+    trBox.style.display = 'none';
+    trBtn.innerText = '🌐 Перевод';
+    row.classList.remove('focused');
+    if (!document.querySelector('.item-row.focused')) {
+      listEl.classList.remove('focus-mode');
+    }
+    return;
+  }
+
+  clearFocus();
+  listEl.classList.add('focus-mode');
+  row.classList.add('focused');
+  trBox.style.display = 'block';
+  trBtn.innerText = '✖ Скрыть';
+
+  if (trBox.dataset.done === '1') return;
+
+  trBox.innerText = 'Перевод...';
+  const titleEl = row.querySelector('.item-link');
+  const descEl = row.querySelector('.item-desc');
+  const fullText = (titleEl ? titleEl.innerText : '') + (descEl ? '. ' + descEl.innerText : '');
+
+  const translated = await translateText(fullText);
+  trBox.innerText = translated;
+  trBox.dataset.done = '1';
+}
+
+selectCategory('politics');
+</script>
+</body>
+</html>
