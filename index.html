@@ -129,22 +129,62 @@ const CLASSIC_BOOKS = [
     { title: "9. «Братья Карамазовы» — Фёдор Достоевский", source: "Мировая классика", desc: "Итоговый роман писателя о вере, свободе воли и природе человека.", link: L(['www','goodreads','com'], 'book/show/4934') },
     { title: "10. «Дюна» — Фрэнк Герберт", source: "Научная фантастика", desc: "Сага о планете Арракис, политике галактических домов и экологии.", link: L(['www','goodreads','com'], 'book/show/44767458') }
 ];
-const RSS_FEEDS = {
+const API_SOURCES = {
     science: [
-        { url: L(['nplus1','ru'], 'rss'), name: 'N+1 (Наука)' },
-        { url: L(['naked-science','ru'], 'feed/'), name: 'Naked Science' },
-        { url: L(['www','sciencedaily','com'], 'rss/all.xml'), name: 'ScienceDaily (EN)' }
+        {
+            url: L(['api','crossref','org'], 'works?filter=type:journal-article&sort=published&order=desc&rows=18'),
+            parse: (data) => (data?.message?.items || []).map(it => {
+                const title = Array.isArray(it.title) ? it.title[0] : (it.title || '');
+                const journal = Array.isArray(it['container-title']) ? it['container-title'][0] : 'Научный журнал';
+                const parts = it.published?.['date-parts']?.[0] || [];
+                const dateStr = parts.length >= 3
+                    ? `${parts[0]}-${String(parts[1]).padStart(2,'0')}-${String(parts[2]).padStart(2,'0')}`
+                    : new Date().toISOString().split('T')[0];
+                const rawAbstract = (it.abstract || '').replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
+                return {
+                    title,
+                    source: journal || 'Наука • Crossref',
+                    date: dateStr,
+                    desc: rawAbstract ? rawAbstract.slice(0, 260) + '...' : `Научная публикация (DOI: ${it.DOI || ''})`,
+                    link: it.URL || (it.DOI ? L(['doi','org'], it.DOI) : '')
+                };
+            }).filter(x => x.title && x.link)
+        }
     ],
     books_new: [
-        { url: L(['gorky','media'], 'feed/'), name: 'Горький Медиа (Книги)' },
-        { url: L(['www','theguardian','com'], 'books/rss'), name: 'The Guardian Books (EN)' },
-        { url: L(['rss','nytimes','com'], 'services/xml/rss/nyt/Books.xml'), name: 'NYT Books (EN)' }
+        {
+            url: L(['openlibrary','org'], 'subjects/literature.json?limit=15&published_in=2025-2026'),
+            parse: (data) => (data?.works || []).map(w => {
+                const author = w.authors?.[0]?.name || 'Автор не указан';
+                return {
+                    title: `${w.title} — ${author}`,
+                    source: `Новинка литературы • ${w.first_publish_year || '2026'}`,
+                    date: new Date().toISOString().split('T')[0],
+                    desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Новое издание в каталоге Open Library.',
+                    link: L(['openlibrary','org'], (w.key || '').replace(/^\//, ''))
+                };
+            }).filter(x => x.title && x.link)
+        },
+        {
+            url: L(['www','googleapis','com'], 'books/v1/volumes?q=subject:fiction&orderBy=newest&maxResults=12'),
+            parse: (data) => (data?.items || []).map(b => {
+                const info = b.volumeInfo || {};
+                const authors = Array.isArray(info.authors) ? info.authors.join(', ') : '';
+                return {
+                    title: authors ? `${info.title} — ${authors}` : info.title,
+                    source: `Книжная новинка • ${info.publishedDate || 'Свежее издание'}`,
+                    date: (info.publishedDate || '').slice(0, 10) || new Date().toISOString().split('T')[0],
+                    desc: (info.description || '').slice(0, 250) + (info.description?.length > 250 ? '...' : ''),
+                    link: info.infoLink || info.previewLink || ''
+                };
+            }).filter(x => x.title && x.link)
+        }
     ]
 };
 
 let currentTab = 'politics';
 let currentItems = [];
-const ARCHIVE_KEY = 'media_aggregator_archive_v8';
+const ARCHIVE_KEY = 'media_aggregator_archive_v9';
 
 function getArchive() {
     try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}'); } catch { return {}; }
@@ -171,51 +211,20 @@ function setActiveButton(tab) {
     if (btn) btn.classList.add('active');
 }
 
-async function fetchRssFeed(feed) {
-    const proxies = [
-        L(['api','allorigins','win'], 'raw?url=') + encodeURIComponent(feed.url),
-        L(['api','codetabs','com'], 'v1/proxy?quest=') + encodeURIComponent(feed.url)
-    ];
-    for (const proxyUrl of proxies) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 7000);
-        try {
-            const res = await fetch(proxyUrl, { signal: controller.signal });
-            clearTimeout(timer);
-            if (!res.ok) continue;
-            const xmlText = await res.text();
-            const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-            const nodes = Array.from(doc.querySelectorAll('item, entry'));
-            if (!nodes.length) continue;
-
-            return nodes.slice(0, 15).map(node => {
-                const title = (node.querySelector('title')?.textContent || '').trim();
-                const linkEl = node.querySelector('link');
-                const link = (linkEl?.getAttribute('href') || linkEl?.textContent || '').trim();
-                const rawDesc = node.querySelector('description, summary, content')?.textContent || '';
-                const cleanDesc = rawDesc.replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
-                const pub = node.querySelector('pubDate, published, updated')?.textContent || '';
-                let dateStr = new Date().toISOString().split('T')[0];
-                if (pub) {
-                    const parsed = new Date(pub);
-                    if (!isNaN(parsed)) dateStr = parsed.toISOString().split('T')[0];
-                }
-                return {
-                    title,
-                    source: feed.name,
-                    date: dateStr,
-                    desc: cleanDesc.slice(0, 260) + (cleanDesc.length > 260 ? '...' : ''),
-                    link
-                };
-            }).filter(it => it.title && it.link);
-        } catch {
-            clearTimeout(timer);
-        }
+async function fetchDirectSource(src) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+        const res = await fetch(src.url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return src.parse(data);
+    } catch {
+        clearTimeout(timer);
+        return [];
     }
-    return [];
 }
-
-
 
 async function switchTab(tab, force = false) {
     currentTab = tab;
@@ -225,8 +234,8 @@ async function switchTab(tab, force = false) {
 
     const labels = {
         politics: 'Политика: ведущие мировые газеты',
-        science: 'Открытия науки и техника (живая лента + архив)',
-        books_new: 'Литература: новинки и обзоры книг (живая лента + архив)',
+        science: 'Открытия науки и публикации (живая лента + архив)',
+        books_new: 'Литература: книжные новинки (живая лента + архив)',
         books_classic: 'Литература: 10 лучших книг (Золотая классика)',
         journals: 'Литература: ведущие литературные журналы'
     };
@@ -237,11 +246,11 @@ async function switchTab(tab, force = false) {
     if (tab === 'journals') { currentItems = JOURNALS_LIST; renderItems(currentItems); return; }
 
     listEl.innerHTML = '<div class="loader">Загрузка свежих материалов...</div>';
-    const feeds = RSS_FEEDS[tab] || [];
-    const results = await Promise.all(feeds.map(fetchRssFeed));
+    const sources = API_SOURCES[tab] || [];
+    const results = await Promise.all(sources.map(fetchDirectSource));
     if (currentTab !== tab) return;
 
-    const fresh = results.flat().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const fresh = results.flat();
     if (fresh.length > 0) {
         currentItems = saveToArchive(tab, fresh);
     } else {
@@ -251,6 +260,7 @@ async function switchTab(tab, force = false) {
 }
 
 function forceRefresh() { switchTab(currentTab, true); }
+
 
 function getFilteredItems() {
     const selectedDate = document.getElementById('date-picker').value;
