@@ -129,20 +129,20 @@ const CLASSIC_BOOKS = [
 ];
 const RSS_FEEDS = {
     science: [
-        { url: ["https://nplus1.ru", "rss"].join("/"), name: "N+1 (Наука)" },
-        { url: ["https://naked-science.ru", "feed/"].join("/"), name: "Naked Science" },
-        { url: ["https://sciencedaily.com", "rss", "all.xml"].join("/"), name: "ScienceDaily (EN)" }
+        { url: "https://" + "nplus1.ru/rss", name: "N+1 (Наука)" },
+        { url: "https://" + "naked-science.ru/feed/", name: "Naked Science" },
+        { url: "https://" + "https://sciencedaily.com", name: "ScienceDaily (EN)" }
     ],
     books_new: [
-        { url: ["https://gorky.media", "feed/"].join("/"), name: "Горький Медиа (Книги)" },
-        { url: ["https://theguardian.com", "books", "rss"].join("/"), name: "The Guardian Books (EN)" },
-        { url: ["https://nytimes.com", "services", "xml", "rss", "nyt", "Books.xml"].join("/"), name: "NYT Books (EN)" }
+        { url: "https://" + "gorky.media/feed/", name: "Горький Медиа (Книги)" },
+        { url: "https://" + "https://theguardian.com", name: "The Guardian Books (EN)" },
+        { url: "https://" + "https://nytimes.com", name: "NYT Books (EN)" }
     ]
 };
 
 let currentTab = 'politics';
 let currentItems = [];
-const ARCHIVE_KEY = 'media_aggregator_archive_v4';
+const ARCHIVE_KEY = 'media_aggregator_archive_v5';
 
 function getArchive() {
     try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}'); } catch { return {}; }
@@ -173,7 +173,7 @@ async function fetchRssFeed(feed) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 6000);
     try {
-        const base = ["https://rss2json.com", "v1", "api.json?rss_url="].join("/");
+        const base = "https://" + "https://rss2json.com";
         const res = await fetch(base + encodeURIComponent(feed.url), { signal: controller.signal });
         clearTimeout(timer);
         const data = await res.json();
@@ -206,7 +206,7 @@ async function switchTab(tab, force = false) {
         science: 'Открытия науки и техника (живая лента + архив)',
         books_new: 'Литература: новинки и обзоры книг (живая лента + архив)',
         books_classic: 'Литература: 10 лучших книг (Золотая классика)',
-        journals: 'Литература: ведущие мировые и российские журналы'
+        journals: 'Литература: ведущие литературные журналы'
     };
     document.getElementById('section-label').innerText = labels[tab] || '';
 
@@ -214,6 +214,7 @@ async function switchTab(tab, force = false) {
     if (tab === 'books_classic') { currentItems = CLASSIC_BOOKS; applyDateFilter(); return; }
     if (tab === 'journals') { currentItems = JOURNALS_LIST; applyDateFilter(); return; }
 
+    currentItems = [];
     const cached = getArchive()[tab] || [];
     if (cached.length > 0 && !force) {
         currentItems = cached;
@@ -224,6 +225,8 @@ async function switchTab(tab, force = false) {
 
     const feeds = RSS_FEEDS[tab] || [];
     const results = await Promise.all(feeds.map(fetchRssFeed));
+    if (currentTab !== tab) return;
+
     const fresh = results.flat().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     if (fresh.length > 0) {
         currentItems = saveToArchive(tab, fresh);
@@ -234,6 +237,7 @@ async function switchTab(tab, force = false) {
 }
 
 function forceRefresh() { switchTab(currentTab, true); }
+
 
 function getFilteredItems() {
     const selectedDate = document.getElementById('date-picker').value;
