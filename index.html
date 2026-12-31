@@ -3,49 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Медиа-Агрегатор: Мировые газеты, Наука, Литература</title>
+    <title>Медиа-Агрегатор: Газеты, Наука, Литература</title>
     <style>
         :root {
-            --bg-main: #0f172a;
-            --bg-panel: #1e293b;
-            --bg-hover: #293548;
-            --accent: #3b82f6;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
+            --bg-main: #0f172a; --bg-panel: #1e293b; --bg-hover: #293548;
+            --accent: #3b82f6; --text-main: #f8fafc; --text-muted: #94a3b8; --border: #334155;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
         header {
             position: sticky; top: 0; background: var(--bg-panel); border-bottom: 1px solid var(--border);
-            padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 8px; z-index: 100;
+            padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 6px; z-index: 100;
         }
-        .nav-group, .tools-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .nav-group, .tools-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
         .btn {
             background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border);
-            padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: 0.15s; white-space: nowrap;
+            padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 13.5px; transition: 0.15s; white-space: nowrap;
         }
         .btn:hover { background: var(--bg-hover); }
         .btn.active { background: var(--accent); border-color: var(--accent); font-weight: 600; color: #fff; }
-        .dropdown { position: relative; display: inline-block; }
-        .dropdown-content {
-            display: none; position: absolute; background: var(--bg-panel); min-width: 245px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6); border: 1px solid var(--border); border-radius: 6px;
-            top: 100%; left: 0; margin-top: 4px; z-index: 200; overflow: hidden;
-        }
-        .dropdown-content.show { display: block; }
-        .dropdown-content button {
-            width: 100%; text-align: left; background: none; border: none;
-            border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-main);
-            padding: 10px 14px; cursor: pointer; font-size: 14px;
-        }
-        .dropdown-content button:hover { background: var(--bg-hover); }
         input[type="date"] {
             background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border);
-            padding: 6px 10px; border-radius: 6px; font-size: 13px; color-scheme: dark;
+            padding: 5px 9px; border-radius: 6px; font-size: 13px; color-scheme: dark;
         }
-        main { flex: 1; padding: 12px 14px; max-width: 1200px; width: 100%; margin: 0 auto; }
+        main { flex: 1; padding: 10px 12px; max-width: 1200px; width: 100%; margin: 0 auto; }
         .status-bar {
             display: flex; justify-content: space-between; align-items: center; color: var(--text-muted);
             font-size: 13px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
@@ -55,7 +37,6 @@
             background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px;
             padding: 7px 12px; margin-bottom: 4px; transition: 0.2s;
         }
-        .row-card:hover { border-color: #475569; }
         .row-card.focused {
             border: 2px solid var(--accent); background: #172554;
             box-shadow: 0 0 20px rgba(59, 130, 246, 0.35); opacity: 1 !important; filter: none !important;
@@ -72,7 +53,7 @@
             padding: 5px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer;
             text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
         }
-        .mini-btn:hover { background: var(--bg-hover); border-color: #64748b; }
+        .mini-btn:hover { background: var(--bg-hover); }
         .trans-box {
             margin-top: 6px; padding: 7px 10px; background: rgba(15, 23, 42, 0.85);
             border-left: 3px solid var(--accent); border-radius: 4px; display: none;
@@ -86,19 +67,14 @@
 <body>
 <header>
     <div class="nav-group">
-        <button class="btn active" id="btn-politics" onclick="switchTab('politics')">🌍 Политика (Мировые газеты)</button>
-        <button class="btn" id="btn-science" onclick="switchTab('science')">🔬 Открытия науки</button>
-        <div class="dropdown">
-            <button class="btn" id="btn-lit" onclick="toggleLitMenu(event)">📚 Литература ▾</button>
-            <div class="dropdown-content" id="lit-menu">
-                <button onclick="switchTab('books_new')">🆕 Новинки и обзоры книг (живая лента)</button>
-                <button onclick="switchTab('books_classic')">🏆 Золотая классика (Топ-10)</button>
-                <button onclick="switchTab('journals')">📰 Литературные журналы</button>
-            </div>
-        </div>
+        <button class="btn active" id="btn-politics" onclick="switchTab('politics')">🌍 Мировые газеты</button>
+        <button class="btn" id="btn-science" onclick="switchTab('science')">🔬 Наука</button>
+        <button class="btn" id="btn-books_new" onclick="switchTab('books_new')">🆕 Новинки книг</button>
+        <button class="btn" id="btn-books_classic" onclick="switchTab('books_classic')">🏆 Топ-10 книг</button>
+        <button class="btn" id="btn-journals" onclick="switchTab('journals')">📰 Журналы</button>
     </div>
     <div class="tools-group">
-        <button class="btn" onclick="forceRefresh()" title="Обновить ленту">🔄</button>
+        <button class="btn" onclick="forceRefresh()" title="Обновить">🔄</button>
         <input type="date" id="date-picker" onchange="applyDateFilter()">
         <button class="btn" onclick="resetDateFilter()">Все даты</button>
     </div>
@@ -111,23 +87,23 @@
     <div id="feed-list" class="feed-list"></div>
 </main>
 <script>
-const P = '';
+const H = "";
 const WORLD_NEWSPAPERS = [
-    { title: "The New York Times (США)", source: "Политика • США", desc: "Ведущая американская газета: внутренняя политика США, Белый дом, Конгресс.", link: P + "https://nytimes.com" },
-    { title: "The Washington Post (США)", source: "Политика • США", desc: "Вашингтонское издание: государственное управление и внешняя политика.", link: P + "https://washingtonpost.com" },
-    { title: "The Wall Street Journal (США)", source: "Политика и экономика • США", desc: "Деловая и политическая газета: геополитика и рынки.", link: P + "https://wsj.com" },
-    { title: "The Guardian (Великобритания)", source: "Политика • Великобритания", desc: "Британская общественно-политическая газета.", link: P + "https://theguardian.com" },
-    { title: "Financial Times (Великобритания)", source: "Мировая политика • Великобритания", desc: "Международная деловая газета: глобальная политика и дипломатия.", link: P + "https://ft.com" },
-    { title: "The Times (Великобритания)", source: "Политика • Великобритания", desc: "Старейшая ежедневная газета Великобритании.", link: P + "https://thetimes.com" },
-    { title: "Le Monde (Франция)", source: "Политика • Франция", desc: "Главная французская газета: политика Франции и Евросоюза.", link: P + "www.lemonde.fr/politique/" },
-    { title: "Le Figaro (Франция)", source: "Политика • Франция", desc: "Крупнейшая ежедневная газета Франции.", link: P + "www.lefigaro.fr/politique" },
-    { title: "FAZ (Германия)", source: "Политика • Германия", desc: "Ведущая немецкая газета: политика Берлина и Евросоюза.", link: P + "www.faz.net/aktuell/politik/" },
-    { title: "Süddeutsche Zeitung (Германия)", source: "Политика • Германия", desc: "Крупнейшая общенациональная газета Германии.", link: P + "www.sueddeutsche.de/politik" },
-    { title: "El País (Испания)", source: "Политика • Испания", desc: "Ведущая испаноязычная газета мира.", link: P + "https://elpais.com" },
-    { title: "La Repubblica (Италия)", source: "Политика • Италия", desc: "Крупнейшая итальянская газета.", link: P + "www.repubblica.it/politica/" },
-    { title: "The Japan Times (Япония)", source: "Политика • Япония", desc: "Главное англоязычное издание Японии.", link: P + "www.japantimes.co.jp/news/politics/" },
-    { title: "Haaretz (Израиль)", source: "Политика • Израиль", desc: "Ведущая израильская газета: ближневосточная политика.", link: P + "https://haaretz.com" },
-    { title: "Civil.ge (Грузия)", source: "Политика • Грузия", desc: "Аналитическое издание о политике Грузии и Кавказа.", link: P + "civil.ge/ru/" }
+    { title: "The New York Times (США)", source: "Политика • США", desc: "Ведущая американская газета: внутренняя и мировая политика.", link: H + "https://nytimes.com" },
+    { title: "The Washington Post (США)", source: "Политика • США", desc: "Вашингтонское издание: государственное управление и дипломатия.", link: H + "https://washingtonpost.com" },
+    { title: "The Wall Street Journal (США)", source: "Политика и экономика • США", desc: "Деловая и политическая газета: геополитика и рынки.", link: H + "https://wsj.com" },
+    { title: "The Guardian (Великобритания)", source: "Политика • Великобритания", desc: "Британская общественно-политическая газета.", link: H + "https://theguardian.com" },
+    { title: "Financial Times (Великобритания)", source: "Мировая политика • Великобритания", desc: "Международная деловая газета: глобальная политика и экономика.", link: H + "https://ft.com" },
+    { title: "The Times (Великобритания)", source: "Политика • Великобритания", desc: "Старейшая ежедневная газета Великобритании.", link: H + "https://thetimes.com" },
+    { title: "Le Monde (Франция)", source: "Политика • Франция", desc: "Главная французская газета: политика Франции и Евросоюза.", link: "https://lemonde.fr" },
+    { title: "Le Figaro (Франция)", source: "Политика • Франция", desc: "Крупнейшая ежедневная газета Франции.", link: "https://lefigaro.fr" },
+    { title: "FAZ (Германия)", source: "Политика • Германия", desc: "Ведущая немецкая газета: политика Берлина и Евросоюза.", link: "https://faz.net" },
+    { title: "Süddeutsche Zeitung (Германия)", source: "Политика • Германия", desc: "Крупнейшая общенациональная газета Германии.", link: "https://sueddeutsche.de" },
+    { title: "El País (Испания)", source: "Политика • Испания", desc: "Ведущая испаноязычная газета мира.", link: "https://elpais.com" },
+    { title: "La Repubblica (Италия)", source: "Политика • Италия", desc: "Крупнейшая итальянская газета.", link: "https://repubblica.it" },
+    { title: "The Japan Times (Япония)", source: "Политика • Япония", desc: "Главное англоязычное издание Японии.", link: "https://japantimes.co.jp" },
+    { title: "Haaretz (Израиль)", source: "Политика • Израиль", desc: "Ведущая израильская газета: ближневосточная политика.", link: "https://haaretz.com" },
+    { title: "Civil.ge (Грузия)", source: "Политика • Грузия", desc: "Аналитическое издание о политике Грузии и Кавказа.", link: "https://civil.ge" }
 ];
 const JOURNALS_LIST = [
     { title: "The New Yorker (США)", source: "Литература и публицистика", desc: "Легендарный еженедельник: репортажи, критика и проза.", link: "https://newyorker.com" },
@@ -137,7 +113,7 @@ const JOURNALS_LIST = [
     { title: "The Atlantic (США)", source: "Культура и общество", desc: "Журнал идей, культурной критики и очерков.", link: "https://theatlantic.com" },
     { title: "Журнальный зал (Россия)", source: "Толстые литературные журналы", desc: "Портал современной русской литературы: Новый мир, Знамя, Звезда.", link: "https://gorky.media" },
     { title: "Иностранная литература (Россия)", source: "Переводная проза", desc: "Журнал переводов современной мировой литературы.", link: "https://inostranka.ru" }
-    ];
+];
 
 const CLASSIC_BOOKS = [
     { title: "1. «Мастер и Маргарита» — Михаил Булгаков", source: "Мировая классика • Роман", desc: "Философская фантасмагория о визите Воланда в Москву 1930-х.", link: "https://goodreads.com" },
@@ -163,9 +139,10 @@ const RSS_FEEDS = {
         { url: ["https://nytimes.com", "services", "xml", "rss", "nyt", "Books.xml"].join("/"), name: "NYT Books (EN)" }
     ]
 };
+
 let currentTab = 'politics';
 let currentItems = [];
-const ARCHIVE_KEY = 'media_aggregator_archive_v3';
+const ARCHIVE_KEY = 'media_aggregator_archive_v4';
 
 function getArchive() {
     try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}'); } catch { return {}; }
@@ -186,17 +163,10 @@ function saveToArchive(category, items) {
     return archive[category];
 }
 
-function toggleLitMenu(e) {
-    e.stopPropagation();
-    document.getElementById('lit-menu').classList.toggle('show');
-}
-document.addEventListener('click', () => document.getElementById('lit-menu').classList.remove('show'));
-
 function setActiveButton(tab) {
     document.querySelectorAll('header .btn').forEach(b => b.classList.remove('active'));
-    if (tab === 'politics') document.getElementById('btn-politics').classList.add('active');
-    else if (tab === 'science') document.getElementById('btn-science').classList.add('active');
-    else document.getElementById('btn-lit').classList.add('active');
+    const btn = document.getElementById('btn-' + tab);
+    if (btn) btn.classList.add('active');
 }
 
 async function fetchRssFeed(feed) {
@@ -228,7 +198,6 @@ async function fetchRssFeed(feed) {
 async function switchTab(tab, force = false) {
     currentTab = tab;
     setActiveButton(tab);
-    document.getElementById('lit-menu').classList.remove('show');
     const listEl = document.getElementById('feed-list');
     listEl.classList.remove('has-focus');
 
@@ -241,7 +210,7 @@ async function switchTab(tab, force = false) {
     };
     document.getElementById('section-label').innerText = labels[tab] || '';
 
-   if (tab === 'politics') { currentItems = WORLD_NEWSPAPERS; applyDateFilter(); return; }
+    if (tab === 'politics') { currentItems = WORLD_NEWSPAPERS; applyDateFilter(); return; }
     if (tab === 'books_classic') { currentItems = CLASSIC_BOOKS; applyDateFilter(); return; }
     if (tab === 'journals') { currentItems = JOURNALS_LIST; applyDateFilter(); return; }
 
@@ -260,7 +229,7 @@ async function switchTab(tab, force = false) {
         currentItems = saveToArchive(tab, fresh);
         applyDateFilter();
     } else if (cached.length === 0) {
-        listEl.innerHTML = '<div class="loader">Не удалось получить данные из RSS-лент. Попробуйте нажать 🔄 чуть позже.</div>';
+        listEl.innerHTML = '<div class="loader">Не удалось получить данные из RSS-лент. Нажмите 🔄 чуть позже.</div>';
     }
 }
 
@@ -374,4 +343,3 @@ switchTab('politics');
 </script>
 </body>
 </html>
-
