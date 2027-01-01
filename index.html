@@ -73,10 +73,12 @@
         <button class="btn" id="btn-books_classic" onclick="switchTab('books_classic')">🏆 Топ-10 книг</button>
         <button class="btn" id="btn-journals" onclick="switchTab('journals')">📰 Журналы</button>
     </div>
-    <div class="tools-group">
+      <div class="tools-group">
+        <input type="text" id="search-input" placeholder="🔍 Поиск книги, автора, темы..." oninput="applyFilters()" onkeydown="if(event.key==='Enter') globalSearch()" style="background:var(--bg-main); color:var(--text-main); border:1px solid var(--border); padding:6px 10px; border-radius:6px; font-size:13.5px; min-width:210px;">
+        <button class="btn" onclick="globalSearch()" title="Найти произведение или статью в мировой базе">🔍 Найти</button>
         <button class="btn" onclick="forceRefresh()" title="Обновить">🔄</button>
-        <input type="date" id="date-picker" onchange="applyDateFilter()">
-        <button class="btn" onclick="resetDateFilter()">Все даты</button>
+        <input type="date" id="date-picker" onchange="applyFilters()">
+        <button class="btn" onclick="resetAllFilters()">Сброс</button>
     </div>
 </header>
 <main onclick="clearFocus(event)">
@@ -253,15 +255,74 @@ function forceRefresh() { switchTab(currentTab, true); }
 
 
 function getFilteredItems() {
-    const selectedDate = document.getElementById('date-picker').value;
-    if (selectedDate && (currentTab === 'science' || currentTab === 'books_new')) {
-        return currentItems.filter(it => it.date === selectedDate);
-    }
-    return currentItems;
+    var selectedDate = document.getElementById('date-picker').value;
+    var query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+    return currentItems.filter(function(it) {
+        var matchDate = (!selectedDate || (currentTab !== 'science' && currentTab !== 'books_new')) ? true : (it.date === selectedDate);
+        var matchText = !query ? true : (
+            (it.title || '').toLowerCase().indexOf(query) !== -1 ||
+            (it.desc || '').toLowerCase().indexOf(query) !== -1 ||
+            (it.source || '').toLowerCase().indexOf(query) !== -1
+        );
+        return matchDate && matchText;
+    });
 }
 
-function applyDateFilter() { renderItems(getFilteredItems()); }
-function resetDateFilter() { document.getElementById('date-picker').value = ''; renderItems(currentItems); }
+function applyFilters() { renderItems(getFilteredItems()); }
+function applyDateFilter() { applyFilters(); }
+
+function resetAllFilters() {
+    document.getElementById('date-picker').value = '';
+    document.getElementById('search-input').value = '';
+    if (currentTab === 'search') switchTab('politics');
+    else renderItems(currentItems);
+}
+
+async function globalSearch() {
+    var q = (document.getElementById('search-input').value || '').trim();
+    if (!q) return;
+    currentTab = 'search';
+    setActiveButton('');
+    var listEl = document.getElementById('feed-list');
+    listEl.classList.remove('has-focus');
+    document.getElementById('section-label').innerText = 'Результаты мирового поиска по запросу: «' + q + '»';
+    listEl.innerHTML = '<div class="loader">Поиск книг и научных статей по запросу «' + q + '»...</div>';
+
+    var bookUrl = L(['openlibrary','org'], 'search.json?q=' + encodeURIComponent(q) + '&limit=12');
+    var sciUrl = L(['api','crossref','org'], 'works?query=' + encodeURIComponent(q) + '&rows=8');
+
+    var results = await Promise.all([
+        fetch(bookUrl).then(function(r) { return r.json(); }).catch(function() { return {}; }),
+        fetch(sciUrl).then(function(r) { return r.json(); }).catch(function() { return {}; })
+    ]);
+
+    var books = ((results[0] && results[0].docs) ? results[0].docs : []).map(function(w) {
+        var author = Array.isArray(w.author_name) ? w.author_name[0] : 'Автор не указан';
+        return {
+            title: w.title + ' — ' + author,
+            source: 'Книга • ' + (w.first_publish_year || 'Каталог Open Library'),
+            date: new Date().toISOString().split('T')[0],
+            desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Издание найдено в мировой библиотеке Open Library.',
+            link: L(['openlibrary','org'], (w.key || '').replace(/^\//, ''))
+        };
+    }).filter(function(x) { return x.title && x.link; });
+
+    var articles = ((results[1] && results[1].message && results[1].message.items) ? results[1].message.items : []).map(function(it) {
+        var title = Array.isArray(it.title) ? it.title[0] : (it.title || '');
+        var journal = Array.isArray(it['container-title']) ? it['container-title'][0] : 'Научная публикация';
+        return {
+            title: title,
+            source: journal || 'Наука • Crossref',
+            date: new Date().toISOString().split('T')[0],
+            desc: 'Научная публикация по запросу «' + q + '» (DOI: ' + (it.DOI || '') + ')',
+            link: it.URL || (it.DOI ? L(['doi','org'], it.DOI) : '')
+        };
+    }).filter(function(x) { return x.title && x.link; });
+
+    currentItems = books.concat(articles);
+    renderItems(currentItems);
+}
+
 
 function renderItems(items) {
     const listEl = document.getElementById('feed-list');
