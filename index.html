@@ -90,32 +90,30 @@
 const L = (host, path) => 'https://' + host.join('.') + (path ? '/' + path : '');
 
 const WORLD_NEWSPAPERS = [
-    { title: "The New York Times (США)", source: "Политика • США", desc: "Ведущая американская газета: внутренняя и мировая политика.", link: L(['www','nytimes','com'], 'section/politics') },
-    { title: "The Washington Post (США)", source: "Политика • США", desc: "Вашингтонское издание: государственное управление и дипломатия.", link: L(['www','washingtonpost','com'], 'politics/') },
-    { title: "The Wall Street Journal (США)", source: "Политика и экономика • США", desc: "Деловая и политическая газета: геополитика и рынки.", link: L(['www','wsj','com'], 'politics') },
-    { title: "The Guardian (Великобритания)", source: "Политика • Великобритания", desc: "Британская общественно-политическая газета.", link: L(['www','theguardian','com'], 'politics') },
-    { title: "Financial Times (Великобритания)", source: "Мировая политика • Великобритания", desc: "Международная деловая газета: глобальная политика и экономика.", link: L(['www','ft','com'], 'world') },
-    { title: "The Times (Великобритания)", source: "Политика • Великобритания", desc: "Старейшая ежедневная газета Великобритании.", link: L(['www','thetimes','com'], 'uk/politics') },
-    { title: "Le Monde (Франция)", source: "Политика • Франция", desc: "Главная французская газета: политика Франции и Евросоюза.", link: L(['www','lemonde','fr'], 'politique/') },
-    { title: "Le Figaro (Франция)", source: "Политика • Франция", desc: "Крупнейшая ежедневная газета Франции.", link: L(['www','lefigaro','fr'], 'politique') },
-    { title: "FAZ (Германия)", source: "Политика • Германия", desc: "Ведущая немецкая газета: политика Берлина и Евросоюза.", link: L(['www','faz','net'], 'aktuell/politik/') },
-    { title: "Süddeutsche Zeitung (Германия)", source: "Политика • Германия", desc: "Крупнейшая общенациональная газета Германии.", link: L(['www','sueddeutsche','de'], 'politik') },
-    { title: "El País (Испания)", source: "Политика • Испания", desc: "Ведущая испаноязычная газета мира.", link: L(['elpais','com'], 'espana/') },
-    { title: "La Repubblica (Италия)", source: "Политика • Италия", desc: "Крупнейшая итальянская газета.", link: L(['www','repubblica','it'], 'politica/') },
-    { title: "The Japan Times (Япония)", source: "Политика • Япония", desc: "Главное англоязычное издание Японии.", link: L(['www','japantimes','co','jp'], 'news/politics/') },
-    { title: "Haaretz (Израиль)", source: "Политика • Израиль", desc: "Ведущая израильская газета: ближневосточная политика.", link: L(['www','haaretz','com'], 'israel-news') },
-    { title: "Civil.ge (Грузия)", source: "Политика • Грузия", desc: "Аналитическое издание о политике Грузии и Кавказа.", link: L(['civil','ge'], 'ru/') }
+    { title: "BBC News (Великобритания)", source: "Мировая политика • Открытый доступ", desc: "Британская вещательная корпорация: главные мировые и европейские новости без подписки.", link: L(['www','bbc','com'], 'news/world') },
+    { title: "Associated Press / AP (США)", source: "Мировые новости • Открытый доступ", desc: "Крупнейшее международное информационное агентство: оперативные сводки и политика США.", link: L(['apnews','com'], 'world-news') },
+    { title: "The Guardian (Великобритания)", source: "Политика • Открытый доступ", desc: "Ведущая британская газета с полностью открытым доступом ко всем статьям и аналитике.", link: L(['www','theguardian','com'], 'world') },
+    { title: "Politico Europe (ЕС)", source: "Европейская политика • Открытый доступ", desc: "Главное издание о политике Евросоюза, Брюсселе, НАТО и европейских лидерах.", link: L(['www','politico','eu'], '') },
+    { title: "Deutsche Welle / DW (Германия)", source: "Политика • Открытый доступ", desc: "Немецкая международная медиакомпания: политика Германии, Европы и мира.", link: L(['www','dw','com'], 'en/top-stories/s-9097') },
+    { title: "France 24 (Франция)", source: "Политика • Открытый доступ", desc: "Французский международный новостной портал: Франция, ЕС, Ближний Восток и мир.", link: L(['www','france24','com'], 'en/') },
+    { title: "Al Jazeera (Катар / Мир)", source: "Мировая политика • Открытый доступ", desc: "Крупная международная новостная сеть: глобальная политика, дипломатия и репортажи.", link: L(['www','aljazeera','com'], 'news/') },
+    { title: "EURACTIV (Евросоюз)", source: "Политика ЕС • Открытый доступ", desc: "Независимая европейская медиасеть об экономике, законах и внешней политике ЕС.", link: L(['www','euractiv','com'], '') },
+    { title: "The Japan Times (Япония)", source: "Политика Азии • Открытый доступ", desc: "Главное англоязычное издание Японии: политика Токио и Азиатско-Тихоокеанский регион.", link: L(['www','japantimes','co','jp'], 'news/politics/') },
+    { title: "ABC News (США)", source: "Политика США • Открытый доступ", desc: "Американская новостная служба: Белый дом, Конгресс и международная повестка без paywall.", link: L(['abcnews','go','com'], 'Politics') },
+    { title: "NPR News (США)", source: "Политика и мир • Открытый доступ", desc: "Национальное общественное радио США: глубокие аналитические статьи и мировые обзоры.", link: L(['www','npr','org'], 'sections/world/') },
+    { title: "Civil.ge (Грузия)", source: "Политика Кавказа • Открытый доступ", desc: "Аналитическое издание на русском и английском о политике Грузии и Кавказа.", link: L(['civil','ge'], 'ru/') }
 ];
 
 const JOURNALS_LIST = [
-    { title: "The New Yorker (США)", source: "Литература и публицистика", desc: "Легендарный еженедельник: репортажи, критика и проза.", link: L(['www','newyorker','com']) },
-    { title: "The Paris Review (США / Франция)", source: "Литературный журнал", desc: "Интервью с писателями, поэзия и современная проза.", link: L(['www','theparisreview','org']) },
-    { title: "TLS (Великобритания)", source: "Книжное обозрение", desc: "Британский еженедельник рецензий на новые книги.", link: L(['www','the-tls','co','uk']) },
-    { title: "Granta (Великобритания)", source: "Литературный журнал", desc: "Журнал новой художественной прозы и историй.", link: L(['granta','com']) },
-    { title: "The Atlantic (США)", source: "Культура и общество", desc: "Журнал идей, культурной критики и очерков.", link: L(['www','theatlantic','com']) },
-    { title: "Журнальный зал (Россия)", source: "Толстые литературные журналы", desc: "Портал современной русской литературы: Новый мир, Знамя, Звезда.", link: L(['magazines','gorky','media']) },
-    { title: "Иностранная литература (Россия)", source: "Переводная проза", desc: "Журнал переводов современной мировой литературы.", link: L(['inostranka','ru']) }
+    { title: "Aeon (Великобритания / Мир)", source: "Философия, культура и идеи • Бесплатно", desc: "Цифровой журнал глубоких эссе о философии, психологии, науке и обществе без рекламы и подписки.", link: L(['aeon','co'], '') },
+    { title: "Quanta Magazine (США)", source: "Наука и математика • Бесплатно", desc: "Знаменитый научно-популярный журнал о прорывах в физике, математике, биологии и ИИ.", link: L(['www','quantamagazine','org'], '') },
+    { title: "The Conversation (Мир)", source: "Аналитика от учёных • Бесплатно", desc: "Журнал, где статьи о политике, культуре и науке пишут сами профессора и исследователи.", link: L(['theconversation','com'], 'global') },
+    { title: "Open Culture (США)", source: "Литература и искусство • Бесплатно", desc: "Культурный журнал об интеллектуальном кино, книгах, архивах и бесплатных курсах.", link: L(['www','openculture','com'], '') },
+    { title: "Nautilus (США)", source: "Наука и культура • Открытый доступ", desc: "Литературно-научный журнал, связывающий естественные науки, философию и искусство.", link: L(['nautil','us'], '') },
+    { title: "Журнальный зал (Россия)", source: "Толстые литературные журналы • Бесплатно", desc: "Бесплатный доступ к журналам «Новый мир», «Знамя», «Звезда», «Октябрь», «Иностранная литература».", link: L(['magazines','gorky','media'], '') },
+    { title: "Горький Медиа (Россия)", source: "Книги и критика • Бесплатно", desc: "Главный русскоязычный журнал о литературе, книжных новинках и истории чтения.", link: L(['gorky','media'], '') }
 ];
+
 
 const CLASSIC_BOOKS = [
     { title: "1. «Мастер и Маргарита» — Михаил Булгаков", source: "Мировая классика • Роман", desc: "Философская фантасмагория о визите Воланда в Москву 1930-х.", link: L(['www','goodreads','com'], 'book/show/117833') },
@@ -283,8 +281,9 @@ function renderItems(items) {
                     <div class="row-meta">${item.source}${item.date ? ' • ' + item.date : ''}</div>
                     ${item.desc ? `<div class="row-desc">${item.desc}</div>` : ''}
                 </div>
-                <div class="row-actions">
+                 <div class="row-actions">
                     <a href="${item.link}" target="_blank" rel="noopener" class="mini-btn">🔗 Открыть сайт</a>
+                    <a href="https://archive.today{encodeURIComponent(item.link)}" target="_blank" rel="noopener" class="mini-btn" title="Открыть копию страницы через веб-архив без подписки">📖 Без ограничений</a>
                     <button class="mini-btn" id="tbtn-${idx}" onclick="translateRow(event, ${idx})">🌐 Перевод</button>
                 </div>
             </div>
