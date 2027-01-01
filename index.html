@@ -285,43 +285,44 @@ async function globalSearch() {
     setActiveButton('');
     var listEl = document.getElementById('feed-list');
     listEl.classList.remove('has-focus');
-    document.getElementById('section-label').innerText = 'Результаты мирового поиска по запросу: «' + q + '»';
-    listEl.innerHTML = '<div class="loader">Поиск книг и научных статей по запросу «' + q + '»...</div>';
+    document.getElementById('section-label').innerText = 'Поиск книг и публикаций по запросу: «' + q + '»';
+    listEl.innerHTML = '<div class="loader">Ищем «' + q + '» в мировых и русскоязычных библиотеках...</div>';
 
-    var bookUrl = L(['openlibrary','org'], 'search.json?q=' + encodeURIComponent(q) + '&limit=12');
-    var sciUrl = L(['api','crossref','org'], 'works?query=' + encodeURIComponent(q) + '&rows=8');
+    var gBooksUrl = L(['www','googleapis','com'], 'books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=12');
+    var openLibUrl = L(['openlibrary','org'], 'search.json?q=' + encodeURIComponent(q) + '&limit=10');
 
     var results = await Promise.all([
-        fetch(bookUrl).then(function(r) { return r.json(); }).catch(function() { return {}; }),
-        fetch(sciUrl).then(function(r) { return r.json(); }).catch(function() { return {}; })
+        fetch(gBooksUrl).then(function(r) { return r.json(); }).catch(function() { return {}; }),
+        fetch(openLibUrl).then(function(r) { return r.json(); }).catch(function() { return {}; })
     ]);
 
-    var books = ((results[0] && results[0].docs) ? results[0].docs : []).map(function(w) {
+    var gBooks = ((results[0] && results[0].items) ? results[0].items : []).map(function(b) {
+        var info = b.volumeInfo || {};
+        var authors = Array.isArray(info.authors) ? info.authors.join(', ') : 'Автор не указан';
+        return {
+            title: (info.title || 'Без названия') + ' — ' + authors,
+            source: 'Книга • ' + (info.publishedDate || 'Google Books'),
+            date: (info.publishedDate || '').slice(0, 10) || new Date().toISOString().split('T')[0],
+            desc: info.description ? info.description.slice(0, 260) + (info.description.length > 260 ? '...' : '') : 'Книга найдена в каталоге Google Books.',
+            link: info.infoLink || info.previewLink || ''
+        };
+    }).filter(function(x) { return x.title && x.link; });
+
+    var oBooks = ((results[1] && results[1].docs) ? results[1].docs : []).map(function(w) {
         var author = Array.isArray(w.author_name) ? w.author_name[0] : 'Автор не указан';
         return {
             title: w.title + ' — ' + author,
-            source: 'Книга • ' + (w.first_publish_year || 'Каталог Open Library'),
+            source: 'Open Library • ' + (w.first_publish_year || 'Издание'),
             date: new Date().toISOString().split('T')[0],
-            desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Издание найдено в мировой библиотеке Open Library.',
+            desc: Array.isArray(w.subject) ? 'Темы: ' + w.subject.slice(0, 5).join(', ') : 'Издание в мировой библиотеке Open Library.',
             link: L(['openlibrary','org'], (w.key || '').replace(/^\//, ''))
         };
     }).filter(function(x) { return x.title && x.link; });
 
-    var articles = ((results[1] && results[1].message && results[1].message.items) ? results[1].message.items : []).map(function(it) {
-        var title = Array.isArray(it.title) ? it.title[0] : (it.title || '');
-        var journal = Array.isArray(it['container-title']) ? it['container-title'][0] : 'Научная публикация';
-        return {
-            title: title,
-            source: journal || 'Наука • Crossref',
-            date: new Date().toISOString().split('T')[0],
-            desc: 'Научная публикация по запросу «' + q + '» (DOI: ' + (it.DOI || '') + ')',
-            link: it.URL || (it.DOI ? L(['doi','org'], it.DOI) : '')
-        };
-    }).filter(function(x) { return x.title && x.link; });
-
-    currentItems = books.concat(articles);
+    currentItems = gBooks.concat(oBooks);
     renderItems(currentItems);
 }
+
 
 
 function renderItems(items) {
