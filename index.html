@@ -283,7 +283,7 @@ function renderItems(items) {
                 </div>
                  <div class="row-actions">
                     <a href="${item.link}" target="_blank" rel="noopener" class="mini-btn">🔗 Открыть сайт</a>
-                    <a href="https://archive.today{encodeURIComponent(item.link)}" target="_blank" rel="noopener" class="mini-btn" title="Открыть копию страницы через веб-архив без подписки">📖 Без ограничений</a>
+                    <a href="${L(['archive','today'], '?run=1&url=') + encodeURIComponent(item.link)}" target="_blank" rel="noopener" class="mini-btn" title="Открыть копию через веб-архив">📖 Без ограничений</a>
                     <button class="mini-btn" id="tbtn-${idx}" onclick="translateRow(event, ${idx})">🌐 Перевод</button>
                 </div>
             </div>
