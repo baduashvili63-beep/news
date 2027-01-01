@@ -277,16 +277,16 @@ function resetAllFilters() {
     if (currentTab === 'search') switchTab('politics');
     else renderItems(currentItems);
 }
-
 async function globalSearch() {
-    var q = (document.getElementById('search-input').value || '').trim();
+    var rawQ = (document.getElementById('search-input').value || '').trim();
+    var q = rawQ.replace(/[«»"']/g, '').trim();
     if (!q) return;
     currentTab = 'search';
     setActiveButton('');
     var listEl = document.getElementById('feed-list');
     listEl.classList.remove('has-focus');
-    document.getElementById('section-label').innerText = 'Поиск книг и публикаций по запросу: «' + q + '»';
-    listEl.innerHTML = '<div class="loader">Ищем «' + q + '» в мировых и русскоязычных библиотеках...</div>';
+    document.getElementById('section-label').innerText = 'Поиск книги по запросу: «' + q + '»';
+    listEl.innerHTML = '<div class="loader">Ищем книгу «' + q + '» в каталогах...</div>';
 
     var gBooksUrl = L(['www','googleapis','com'], 'books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=12');
     var openLibUrl = L(['openlibrary','org'], 'search.json?q=' + encodeURIComponent(q) + '&limit=10');
@@ -303,7 +303,7 @@ async function globalSearch() {
             title: (info.title || 'Без названия') + ' — ' + authors,
             source: 'Книга • ' + (info.publishedDate || 'Google Books'),
             date: (info.publishedDate || '').slice(0, 10) || new Date().toISOString().split('T')[0],
-            desc: info.description ? info.description.slice(0, 260) + (info.description.length > 260 ? '...' : '') : 'Книга найдена в каталоге Google Books.',
+            desc: info.description ? info.description.slice(0, 260) + (info.description.length > 260 ? '...' : '') : 'Издание найдено в каталоге Google Books.',
             link: info.infoLink || info.previewLink || ''
         };
     }).filter(function(x) { return x.title && x.link; });
@@ -319,9 +319,18 @@ async function globalSearch() {
         };
     }).filter(function(x) { return x.title && x.link; });
 
-    currentItems = gBooks.concat(oBooks);
+    var directCard = [{
+        title: '📖 Читать или найти полный текст: «' + q + '»',
+        source: 'Прямой поиск в электронных библиотеках',
+        date: new Date().toISOString().split('T')[0],
+        desc: 'Открыть страницы с полным текстом произведения «' + q + '» в онлайн-библиотеках.',
+        link: L(['www','google','com'], 'search?q=' + encodeURIComponent(q + ' читать онлайн книга'))
+    }];
+
+    currentItems = gBooks.concat(oBooks).concat(directCard);
     renderItems(currentItems);
 }
+
 
 
 
